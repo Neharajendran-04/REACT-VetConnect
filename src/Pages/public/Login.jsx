@@ -11,30 +11,39 @@ function Login() {
   const [password, setPassword] = useState('')
 
   const handleLogin = async (e) => {
-    e.preventDefault();
-   try{
-    
-    const response = await loginApi({ email, password })
-    console.log(response.data);
-    // check whether response contains matching user
+  e.preventDefault();
+
+  try {
+    const response = await loginApi({ email, password });
+
     if (response.data.length > 0) {
-      const loggedInUser = response.data[0]
-      // remember the logged in user 
+      const loggedInUser = response.data[0];
+
       localStorage.setItem(
-        'loggedInUser',
+        "loggedInUser",
         JSON.stringify(loggedInUser)
       );
-      alert('Login successful')
-      navigate('/user/dashboard')
-    }
-    else {
-      alert('Invalid email or password')
-    }
-  }catch(error){
-     alert('Something went wrong. Please try again.');
-  }
 
+      alert("Login successful");
+
+      if (loggedInUser.role === "user") {
+        navigate("/user/dashboard");
+      } 
+    
+      else if (loggedInUser.role === "admin") {
+        navigate("/admin/dashboard");
+      } 
+      else {
+        alert("Invalid user role. Please contact the administrator.");
+      }
+    } 
+    else {
+      alert("Invalid email or password");
+    }
+  } catch (error) {
+    alert("Something went wrong. Please try again.");
   }
+};
   return (
     <div className="login-page">
       <div className="login-card">
@@ -74,10 +83,6 @@ function Login() {
           Don't have an account? <Link to="/register">Register</Link>
         </p>
 
-        <div className="admin-login">
-          <span>Are you an admin?</span>
-          <Link to="/admin/dashboard">Login as Admin</Link>
-        </div>
       </div>
     </div>
   );

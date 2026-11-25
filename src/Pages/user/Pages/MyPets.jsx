@@ -1,73 +1,38 @@
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import {
-  FaPaw,
-  FaHome,
-  FaUserMd,
-  FaCalendarAlt,
-  FaUser,
-  FaSignOutAlt,
-  FaBell,
-  FaPlus,
-  FaSearch,
-  FaMars,
-  FaVenus,
-  FaEllipsisH,
-  FaHeartbeat,
-  FaCalendarCheck,
-  FaArrowRight,
-} from "react-icons/fa";
+import {FaPaw,FaHome,FaUserMd,FaCalendarAlt,FaUser,FaSignOutAlt,FaBell,FaPlus,FaSearch,FaMars,FaVenus,FaEllipsisH,FaHeartbeat,FaCalendarCheck,FaArrowRight} from "react-icons/fa";
 import "./MyPets.css";
-import DashboardSidebar from "../../Components/DashboardSidebar";
+import DashboardSidebar from "../../../Components/DashboardSidebar";
+import { getPetsApi } from "../../../services/apiServices";
 
-const pets = [
-  {
-    id: 1,
-    name: "Max",
-    image: "/max.png",
-    species: "Dog",
-    breed: "Golden Retriever",
-    age: "3 years",
-    gender: "Male",
-    weight: "28 kg",
-    lastVisit: "October 15, 2026",
-    nextVisit: "November 12, 2026",
-    color: "gold",
-  },
-  {
-    id: 2,
-    name: "Bella",
-    image: "/bella.png",
-    species: "Cat",
-    breed: "Persian",
-    age: "2 years",
-    gender: "Female",
-    weight: "4.5 kg",
-    lastVisit: "September 20, 2026",
-    nextVisit: "No upcoming visit",
-    color: "pink",
-  },
-  {
-    id: 3,
-    name: "Charlie",
-    image: "/charlie.png",
-    species: "Dog",
-    breed: "Beagle",
-    age: "1 year",
-    gender: "Male",
-    weight: "12 kg",
-    lastVisit: "October 28, 2026",
-    nextVisit: "No upcoming visit",
-    color: "blue",
-  },
-];
 
 function MyPets() {
+
+   const [pets, setPets] = useState([])
+    
+    const loggedInUser = JSON.parse(
+      localStorage.getItem("loggedInUser") || "null"
+    );
+    
+    const getPets = async() => {
+      try{
+      const response = await getPetsApi(loggedInUser.id)
+      setPets(response.data)
+      console.log(response);
+    }catch(error){
+      console.error("Failed to fetch pets:", error);
+    }   
+    }
+    useEffect(()=> {
+      if(loggedInUser){
+            getPets()
+      }
+   },[])
+  
   return (
     <div className="vc-pets-layout">
       <DashboardSidebar />
-
       <main className="vc-pets-main">
         <header className="vc-pets-header">
           <div>
@@ -147,10 +112,10 @@ function MyPets() {
               <p>View and manage your registered pets.</p>
             </div>
 
-            <button className="vc-pets-add-button" type="button">
+            <Link to={'/user/pets/add-pet'} className="vc-pets-add-button" type="button">
               <FaPlus />
               Add New Pet
-            </button>
+            </Link>
           </div>
 
           <div className="vc-pets-toolbar">

@@ -34,9 +34,7 @@ function DashboardSidebar() {
           <FaPaw />
 
         </Link>
-        <Link to="/user/medical-records" className='vc-nav-icon' title='Medical-Records'>
-          <FaHeartbeat />
-        </Link>
+       
 
         <Link to="/user/profile" className="vc-nav-icon" title="Profile">
           <FaUser />

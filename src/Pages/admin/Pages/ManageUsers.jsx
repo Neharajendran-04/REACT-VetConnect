@@ -80,43 +80,7 @@ function ManageUsers() {
 
   return (
     <div className="admin-users-layout">
-      <aside className="admin-users-sidebar">
-        <div className="admin-users-brand">
-          <div className="admin-users-logo">
-            <FaPaw />
-          </div>
-          <div>
-            <h2>VetConnect</h2>
-            <span>Admin Portal</span>
-          </div>
-        </div>
-
-        <span className="admin-users-menu-label">MAIN MENU</span>
-
-        <nav className="admin-users-nav">
-          <Link to="/admin/dashboard">
-            <FaHome /> Dashboard
-          </Link>
-
-          <Link to="/admin/appointments">
-            <FaCalendarAlt /> Appointments
-          </Link>
-
-          <Link to="/admin/doctors">
-            <FaUserMd /> Manage Doctors
-          </Link>
-
-          <Link to="/admin/users" className="active">
-            <FaUsers /> Manage Users
-          </Link>
-        </nav>
-
-        <div className="admin-users-sidebar-bottom">
-          <Link to="/admin/login">
-            <FaSignOutAlt /> Logout
-          </Link>
-        </div>
-      </aside>
+    
 
       <main className="admin-users-main">
         <header className="admin-users-header">

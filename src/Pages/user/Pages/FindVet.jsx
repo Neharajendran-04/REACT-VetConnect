@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   FaPaw,
@@ -16,58 +16,24 @@ import {
   FaArrowRight,
 } from "react-icons/fa";
 import "./FindVet.css";
-import DashboardSidebar from "../../Components/DashboardSidebar";
-
-const veterinarians = [
-  {
-    id: 1,
-    name: "Dr. Emily Carter",
-    specialty: "General Veterinarian",
-    clinic: "VetConnect Animal Clinic",
-    experience: "8 years experience",
-    rating: 4.9,
-    reviews: 124,
-    availability: "Available Today",
-    image: "/doctor.png",
-  },
-  {
-    id: 2,
-    name: "Dr. Michael Roberts",
-    specialty: "Pet Dermatologist",
-    clinic: "Happy Paws Veterinary Center",
-    experience: "10 years experience",
-    rating: 4.8,
-    reviews: 98,
-    availability: "Available Tomorrow",
-    image: "/doctor.png",
-  },
-  {
-    id: 3,
-    name: "Dr. Sarah Wilson",
-    specialty: "Animal Surgeon",
-    clinic: "Healthy Tails Clinic",
-    experience: "6 years experience",
-    rating: 4.7,
-    reviews: 85,
-    availability: "Available Today",
-    image: "/doctor.png",
-  },
-  {
-    id: 4,
-    name: "Dr. James Anderson",
-    specialty: "General Veterinarian",
-    clinic: "PawCare Veterinary Hospital",
-    experience: "12 years experience",
-    rating: 5.0,
-    reviews: 156,
-    availability: "Available Tomorrow",
-    image: "/doctor.png",
-  },
-];
+import DashboardSidebar from "../../../Components/DashboardSidebar";
+import { getVetsApi } from "../../../services/apiServices";
 
 function FindVeterinarian() {
+  const [veterinarians, setVeterinarians] = useState([])
   const [search, setSearch] = useState("");
   const [specialty, setSpecialty] = useState("All");
+
+  const fetchVets = async() => {
+   try{
+     const response = await getVetsApi()
+      setVeterinarians(response.data)
+  }catch(error){
+   }}
+
+   useEffect(() => {
+      fetchVets()
+   }, [])
 
   const filteredVeterinarians = veterinarians.filter((doctor) => {
     const matchesSearch =
@@ -80,6 +46,7 @@ function FindVeterinarian() {
 
     return matchesSearch && matchesSpecialty;
   });
+
 
   return (
     <div className="vc-vet-page">
@@ -187,13 +154,6 @@ function FindVeterinarian() {
                 </div>
 
                 <div className="vc-vet-card-actions">
-                  <Link
-                    to={`/veterinarian/${doctor.id}`}
-                    className="vc-vet-profile-btn"
-                  >
-                    View Profile
-                  </Link>
-
                   <Link
                     to={`/book-appointment/${doctor.id}`}
                     className="vc-vet-book-btn"

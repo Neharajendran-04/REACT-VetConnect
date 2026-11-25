@@ -1,5 +1,5 @@
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import {
   FaPaw, FaHome, FaUserMd, FaCalendarAlt, FaUser,
@@ -8,64 +8,38 @@ import {
   FaWeight, FaFileMedical, FaClock
 } from "react-icons/fa";
 import "./PetDetails.css";
-import DashboardSidebar from "../../Components/DashboardSidebar";
+import DashboardSidebar from "../../../Components/DashboardSidebar";
+import { getPetApi } from "../../../services/apiServices";
 
-const pets = {
-  1: {
-    name: "Max",
-    image: "/max.png",
-    species: "Dog",
-    breed: "Golden Retriever",
-    age: "3 years",
-    gender: "Male",
-    weight: "28 kg",
-    birthday: "November 15, 2023",
-    color: "Golden",
-    microchip: "VC-100245",
-    lastVisit: "October 15, 2026",
-    nextVisit: "November 12, 2026",
-    vet: "Dr. Emily Carter",
-  },
-  2: {
-    name: "Bella",
-    image: "/bella.png",
-    species: "Cat",
-    breed: "Persian",
-    age: "2 years",
-    gender: "Female",
-    weight: "4.5 kg",
-    birthday: "May 20, 2024",
-    color: "White",
-    microchip: "VC-100246",
-    lastVisit: "September 20, 2026",
-    nextVisit: "No upcoming appointment",
-    vet: "Dr. Sarah Wilson",
-  },
-  3: {
-    name: "Charlie",
-    image: "/charlie.png",
-    species: "Dog",
-    breed: "Beagle",
-    age: "1 year",
-    gender: "Male",
-    weight: "12 kg",
-    birthday: "October 10, 2025",
-    color: "Brown & White",
-    microchip: "VC-100247",
-    lastVisit: "October 28, 2026",
-    nextVisit: "No upcoming appointment",
-    vet: "Dr. Michael Roberts",
-  },
-};
 
 function PetDetails() {
   const { petId } = useParams();
-  const pet = pets[petId] || pets[1];
+    useEffect(() => {
+    fetchPet()
+  }, [petId])
+
+  const [pet, setPet] = useState(null)
+  
+  const fetchPet = async () => {
+   try{
+     const response = await getPetApi(petId)
+     console.log(response.data)
+    setPet(response.data)
+  }catch(error){
+    console.error("Failed to fetch pets:", error);
+  }}
+
+
+
+  
+if (!pet) {
+  return <p>Loading pet details...</p>;
+}
+
 
   return (
     <div className="vc-detail-layout">
       <DashboardSidebar />
-
       <main className="vc-detail-main">
         <header className="vc-detail-header">
           <div>
@@ -84,7 +58,7 @@ function PetDetails() {
         <Link to="/user/pets" className="vc-detail-back">
           <FaArrowLeft /> Back to My Pets
         </Link>
-
+        
         <section className="vc-detail-profile">
           <div className="vc-detail-image">
             <img

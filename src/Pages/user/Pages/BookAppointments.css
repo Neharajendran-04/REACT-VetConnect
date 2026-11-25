@@ -552,41 +552,84 @@
   }
 }
 
-@media (max-width: 768px) {
-  .vc-book-sidebar {
+@media (max-width: 900px) {
+  .vc-book-page {
+    flex-direction: column;
     width: 100%;
-    min-width: 100%;
-    height: 65px;
-    position: fixed;
-    top: auto;
-    bottom: 0;
-    flex-direction: row;
-    justify-content: space-around;
-    padding: 8px 12px;
-    border-right: none;
-    border-top: 1px solid #e8efeb;
   }
 
-  .vc-book-logo,
-  .vc-book-logout {
-    display: none;
+  .vc-book-sidebar {
+    position: relative;
+    top: auto;
+    bottom: auto;
+    width: 100%;
+    min-width: 0;
+    height: auto;
+    min-height: 65px;
+    flex-direction: row;
+    justify-content: space-between;
+    padding: 10px 15px;
+    border-right: none;
+    border-bottom: 1px solid #e8efeb;
+    box-sizing: border-box;
+  }
+
+  .vc-book-logo {
+    display: flex;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    font-size: 19px;
   }
 
   .vc-book-nav {
-    margin: 0;
+    flex: 1;
+    min-width: 0;
+    margin-top: 0;
     flex-direction: row;
-    gap: 12px;
+    justify-content: center;
+    gap: 8px;
+    overflow-x: auto;
   }
 
   .vc-book-nav a {
-    width: 42px;
-    height: 42px;
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    font-size: 16px;
+  }
+
+  .vc-book-logout {
+    display: flex;
+    width: 38px;
+    height: 38px;
+    margin-top: 0;
+    flex-shrink: 0;
   }
 
   .vc-book-main {
     width: 100%;
     margin-left: 0;
-    padding: 25px 16px 90px;
+    padding: 25px 22px;
+  }
+
+  .vc-book-header h1 {
+    font-size: 26px;
+  }
+
+  .vc-book-user {
+    display: flex;
+  }
+}
+
+@media (max-width: 700px) {
+  .vc-book-main {
+    padding: 22px 17px;
+  }
+
+  .vc-book-header {
+    align-items: flex-start;
+    gap: 12px;
   }
 
   .vc-book-header h1 {
@@ -600,17 +643,63 @@
   .vc-book-user {
     display: none;
   }
-}
 
-@media (max-width: 550px) {
-  .vc-book-form-grid,
-  .vc-book-type-options,
+  .vc-book-form-grid {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+
   .vc-book-summary {
     grid-template-columns: 1fr;
   }
 
+  .vc-book-summary-banner {
+    grid-column: auto;
+  }
+
   .vc-book-form-card {
-    padding: 18px;
+    padding: 20px;
+  }
+}
+
+@media (max-width: 550px) {
+  .vc-book-sidebar {
+    padding: 10px;
+    gap: 6px;
+  }
+
+  .vc-book-logo {
+    width: 36px;
+    height: 36px;
+    font-size: 16px;
+  }
+
+  .vc-book-nav {
+    justify-content: flex-start;
+    gap: 4px;
+  }
+
+  .vc-book-nav a,
+  .vc-book-logout {
+    width: 36px;
+    height: 36px;
+    font-size: 15px;
+  }
+
+  .vc-book-main {
+    padding: 18px 14px;
+  }
+
+  .vc-book-header h1 {
+    font-size: 21px;
+  }
+
+  .vc-book-subtitle {
+    font-size: 12px;
+  }
+
+  .vc-book-form-card {
+    padding: 17px;
   }
 
   .vc-book-form-heading h2 {
@@ -619,6 +708,10 @@
 
   .vc-book-form-heading p {
     font-size: 11px;
+  }
+
+  .vc-book-type-options {
+    grid-template-columns: 1fr;
   }
 
   .vc-book-form-actions {
@@ -631,7 +724,14 @@
     width: 100%;
   }
 
-  .vc-book-subtitle {
-    font-size: 12px;
+  .vc-book-summary-card,
+  .vc-book-help-card {
+    padding: 18px;
   }
 }
+
+.vc-book-cancel-btn{
+  text-decoration: none;
+}
+
+

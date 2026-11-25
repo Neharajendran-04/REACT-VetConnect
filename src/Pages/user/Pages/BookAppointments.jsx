@@ -1,56 +1,129 @@
-import React from "react";
-import { Link } from "react-router-dom";
-import {
-  FaPaw,
-  FaHome,
-  FaUserMd,
-  FaCalendarAlt,
-  FaUser,
-  FaSignOutAlt,
-  FaBell,
-  FaCalendarCheck,
-  FaClock,
-  FaMapMarkerAlt,
-  FaStethoscope,
-  FaChevronDown,
-} from "react-icons/fa";
-
+import React, { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { FaPaw, FaUserMd, FaCalendarAlt, FaBell, FaCalendarCheck, FaClock, FaMapMarkerAlt, FaStethoscope, FaChevronDown } from "react-icons/fa";
 import "./BookAppointments.css";
+import DashboardSidebar from "../../../Components/DashboardSidebar";
+import { getAppointmentApi, getPetsApi, getVetsApi, saveAppointmentApi } from "../../../services/apiServices";
+
 
 function BookAppointments() {
+  const navigate = useNavigate()
+  const [pets, setPets] = useState([])
+  const [vets, setVets] = useState([])
+  const [appointment, setAppointment] = useState({
+    petId: "",
+    vetId: "",
+    appointmentDate: "",
+    appointmentTime: "",
+    appointmentType: "",
+    reason: "",
+
+  })
+
+  const loggedInUser = JSON.parse(localStorage.getItem("loggedInUser") || "null");
+
+  const fetchPetData = async () => {
+    try {
+      const response = await getPetsApi(loggedInUser.id)
+      console.log(response.data);
+      setPets(response.data)
+    } catch (error) {
+      console.error('Failed to load data!')
+    }
+  }
+
+  const fetchVetData = async () => {
+    try {
+      const response = await getVetsApi()
+      console.log(response.data);
+      setVets(response.data)
+    } catch (error) {
+      console.error('Failed to load data!')
+    }
+  }
+
+  const saveAppointmentDetails = async (e) => {
+
+    e.preventDefault();
+    if (
+      !appointment.petId ||
+      !appointment.vetId ||
+      !appointment.appointmentDate ||
+      !appointment.appointmentTime ||
+      !appointment.appointmentType
+    ) {
+      alert("Please fill in all required appointment details!");
+      return;
+    }
+
+    try {
+      const appointmentData = {
+        userId: loggedInUser.id,
+        petId: appointment.petId,
+        vetId: appointment.vetId,
+        appointmentDate: appointment.appointmentDate,
+        appointmentTime: appointment.appointmentTime,
+        appointmentType: appointment.appointmentType,
+        reason: appointment.reason,
+        status: "Pending"
+      }
+
+      const existingAppointment = await getAppointmentApi()
+      const existingAppointmentData = existingAppointment.data
+      const duplicateBooking = existingAppointmentData.some((item) => {
+        return (
+          item.appointmentDate === appointment.appointmentDate &&
+          item.appointmentTime === appointment.appointmentTime &&
+          item.status === "Pending" &&
+          (
+            String(item.petId) === String(appointment.petId) ||
+            String(item.vetId) === String(appointment.vetId)
+          )
+        );
+      });
+      if (duplicateBooking) {
+        alert("This pet or veterinarian is already booked at this time!");
+        return;
+      }
+      const response = await saveAppointmentApi(appointmentData)
+      if (response.status === 201) {
+        alert("Appointment booked successfully!");
+        navigate("/user/appointments");
+      }
+    } catch (error) {
+      console.error("Failed to book appointment:", error);
+      alert("Failed to book appointment!");
+    }
+  }
+
+  useEffect(() => {
+    if (loggedInUser) {
+      fetchPetData()
+      fetchVetData()
+    }
+  }, [])
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+
+    setAppointment({
+      ...appointment,
+      [name]: value
+    });
+  };
+
+  const today = new Date().toISOString().split("T")[0];
+
+  const selectedPet = pets.find(
+  pet => String(pet.id) === String(appointment.petId)
+);
+
+const selectedVet = vets.find(
+  (vet) => String(vet.id) === String(appointment.vetId)
+);
   return (
     <div className="vc-book-page">
-      <aside className="vc-book-sidebar">
-        <Link to="/user/dashboard" className="vc-book-logo">
-          <FaPaw />
-        </Link>
-
-        <nav className="vc-book-nav">
-          <Link to="/user/dashboard" title="Dashboard">
-            <FaHome />
-          </Link>
-
-          <Link to="/user/find-vet" title="Find Veterinarian">
-            <FaUserMd />
-          </Link>
-
-          <Link
-            to="/user/appointments"
-            className="active"
-            title="Appointments"
-          >
-            <FaCalendarAlt />
-          </Link>
-
-          <Link to="/user/profile" title="Profile">
-            <FaUser />
-          </Link>
-        </nav>
-
-        <Link to="/login" className="vc-book-logout" title="Logout">
-          <FaSignOutAlt />
-        </Link>
-      </aside>
+      <DashboardSidebar />
 
       <main className="vc-book-main">
         <header className="vc-book-header">
@@ -69,11 +142,14 @@ function BookAppointments() {
             </button>
 
             <div className="vc-book-user">
-              <div className="vc-book-avatar">P</div>
-              <div>
-                <strong>Pet Parent</strong>
-                <span>Pet Owner</span>
-              </div>
+              <div className="vc-book-avatar">
+  {loggedInUser?.fullname?.charAt(0).toUpperCase() || "P"}
+</div>
+
+<div>
+  <strong>{loggedInUser?.fullname || "Pet Parent"}</strong>
+  <span>Pet Owner</span>
+</div>
             </div>
           </div>
         </header>
@@ -90,7 +166,7 @@ function BookAppointments() {
               </div>
             </div>
 
-            <form className="vc-book-form">
+            <form className="vc-book-form" onSubmit={saveAppointmentDetails}>
               <div className="vc-book-form-section">
                 <h3>Pet & Veterinarian</h3>
 
@@ -99,13 +175,15 @@ function BookAppointments() {
                     <label htmlFor="pet">Select Your Pet</label>
                     <div className="vc-book-input-wrapper">
                       <FaPaw />
-                      <select id="pet" defaultValue="">
+                      <select id="pet" value={appointment.petId} onChange={handleChange} name="petId">
                         <option value="" disabled>
                           Choose a pet
                         </option>
-                        <option>Max — Golden Retriever</option>
-                        <option>Bella — Persian Cat</option>
-                        <option>Charlie — Beagle</option>
+                        {pets.map((pet) => (
+                          <option key={pet.id} value={pet.id}>
+                            {pet.name} — {pet.species}
+                          </option>
+                        ))}
                       </select>
                       <FaChevronDown className="vc-book-select-icon" />
                     </div>
@@ -115,14 +193,15 @@ function BookAppointments() {
                     <label htmlFor="vet">Select Veterinarian</label>
                     <div className="vc-book-input-wrapper">
                       <FaUserMd />
-                      <select id="vet" defaultValue="">
-                        <option value="" disabled>
+                      <select id="vet" value={appointment.vetId} onChange={handleChange} name="vetId">
+                        <option value="" disabled >
                           Choose a veterinarian
                         </option>
-                        <option>Dr. Emily Carter</option>
-                        <option>Dr. Michael Roberts</option>
-                        <option>Dr. Sarah Wilson</option>
-                        <option>Dr. James Anderson</option>
+                        {vets.map((vet) => (
+                          <option key={vet.id} value={vet.id} >
+                            {vet.name}
+                          </option>
+                        ))}
                       </select>
                       <FaChevronDown className="vc-book-select-icon" />
                     </div>
@@ -138,7 +217,12 @@ function BookAppointments() {
                     <label htmlFor="date">Appointment Date</label>
                     <div className="vc-book-input-wrapper">
                       <FaCalendarAlt />
-                      <input type="date" id="date" />
+                      <input type="date"
+                        id="date"
+                        value={appointment.appointmentDate}
+                        onChange={handleChange}
+                        name="appointmentDate"
+                        min={today} />
                     </div>
                   </div>
 
@@ -146,7 +230,7 @@ function BookAppointments() {
                     <label htmlFor="time">Preferred Time</label>
                     <div className="vc-book-input-wrapper">
                       <FaClock />
-                      <select id="time" defaultValue="">
+                      <select id="time" value={appointment.appointmentTime} onChange={handleChange} name="appointmentTime">
                         <option value="" disabled>
                           Select time
                         </option>
@@ -171,7 +255,10 @@ function BookAppointments() {
                       <input
                         type="radio"
                         name="appointmentType"
-                        defaultChecked
+                        value="In-Clinic Visit"
+                        checked={appointment.appointmentType === "In-Clinic Visit"}
+                        onChange={handleChange}
+
                       />
                       <span className="vc-book-type-content">
                         <FaStethoscope />
@@ -183,7 +270,9 @@ function BookAppointments() {
                     </label>
 
                     <label className="vc-book-type-option">
-                      <input type="radio" name="appointmentType" />
+                      <input type="radio" name="appointmentType" onChange={handleChange}
+                        value="Home Visit"
+                        checked={appointment.appointmentType === "Home Visit"} />
                       <span className="vc-book-type-content">
                         <FaMapMarkerAlt />
                         <span>
@@ -200,11 +289,14 @@ function BookAppointments() {
                 <h3>Reason for Visit</h3>
 
                 <div className="vc-book-field">
-                  <label htmlFor="reason">Describe your pet’s concern</label>
+                  <label htmlFor="reason">Describe your pet's concern</label>
                   <textarea
                     id="reason"
                     rows="4"
                     placeholder="Tell us about your pet's symptoms, concerns, or reason for the visit..."
+                    value={appointment.reason}
+                    onChange={handleChange}
+                    name="reason"
                   />
                 </div>
               </div>
@@ -217,7 +309,7 @@ function BookAppointments() {
                   Cancel
                 </Link>
 
-                <button type="button" className="vc-book-submit-btn">
+                <button type="submit" className="vc-book-submit-btn">
                   Confirm Appointment
                   <FaCalendarCheck />
                 </button>
@@ -230,7 +322,7 @@ function BookAppointments() {
               <div className="vc-book-summary-banner-icon">
                 <FaPaw />
               </div>
-              <h2>Your Pet’s Health Matters</h2>
+              <h2>Your Pet's Health Matters</h2>
               <p>
                 Regular veterinary visits help keep your furry friend healthy
                 and happy.
@@ -242,27 +334,27 @@ function BookAppointments() {
 
               <div className="vc-book-summary-item">
                 <span>Selected Pet</span>
-                <strong>Not selected</strong>
+                <strong>{selectedPet?.name || "Not selected"}</strong>
               </div>
 
               <div className="vc-book-summary-item">
                 <span>Veterinarian</span>
-                <strong>Not selected</strong>
+                <strong>{selectedVet?.name || "Not selected"}</strong>
               </div>
 
               <div className="vc-book-summary-item">
                 <span>Date</span>
-                <strong>Not selected</strong>
+                <strong>{appointment.appointmentDate || "Not selected"}</strong>
               </div>
 
               <div className="vc-book-summary-item">
                 <span>Time</span>
-                <strong>Not selected</strong>
+                <strong>{appointment.appointmentTime || "Not selected"}</strong>
               </div>
 
               <div className="vc-book-summary-item">
                 <span>Visit Type</span>
-                <strong>In-Clinic Visit</strong>
+                <strong>{appointment.appointmentType || "Not selected"}</strong>
               </div>
 
               <div className="vc-book-summary-note">
@@ -274,11 +366,6 @@ function BookAppointments() {
               </div>
             </div>
 
-            <div className="vc-book-help-card">
-              <h4>Need help booking?</h4>
-              <p>Contact our support team if you need assistance.</p>
-              <Link to="/user/profile">Contact Support</Link>
-            </div>
           </aside>
         </div>
       </main>

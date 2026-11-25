@@ -17,33 +17,40 @@ function Register() {
     })
 
   const addUser = async (e) => {
-    e.preventDefault();
-    if (user.password !== user.confirmPassword) {
-      alert("Password Mismatch. Please try again.")
-      return
-    }
-    const existingUser = await checkEmailApi(user.email)
-    if(existingUser.data.length > 0){
-      alert('You have already registered. Please Login')
-      return
-    } 
-      const newUser = {
-        fullname: user.fullname,
-        email: user.email,
-        phone: user.phone,
-        password: user.password
-      }
-      try {
-        const response = await registerApi(newUser)
-        if (response.status === 201) {
-          alert("Account created successfully!")
-          navigate('/login')
+  e.preventDefault();
 
-        }
-      } catch (error) {
-        alert("Registration failed. Please try again.")
-      }
+  if (user.password !== user.confirmPassword) {
+    alert("Password Mismatch. Please try again.");
+    return;
   }
+
+  try {
+    const existingUser = await checkEmailApi(user.email);
+
+    if (existingUser.data.length > 0) {
+      alert("You have already registered. Please Login");
+      return;
+    }
+
+    const newUser = {
+      fullname: user.fullname,
+      email: user.email,
+      phone: user.phone,
+      password: user.password,
+      role: "user"
+    };
+
+    const response = await registerApi(newUser);
+
+    if (response.status === 201) {
+      alert("Account created successfully!");
+      navigate("/login");
+    }
+  } catch (error) {
+    console.error(error);
+    alert("Registration failed. Please try again.");
+  }
+};
 
   return (
     <div className="register-page">

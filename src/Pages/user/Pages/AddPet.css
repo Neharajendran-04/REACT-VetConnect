@@ -1,0 +1,369 @@
+
+.vc-add-pet-layout {
+  display: flex;
+  min-height: 100vh;
+  background: #f7faf8;
+  color: #173f38;
+  font-family: "DM Sans", sans-serif;
+}
+
+.vc-add-pet-main {
+  flex: 1;
+  min-width: 0;
+  padding: 36px 42px;
+}
+
+/* Header */
+
+.vc-add-pet-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+}
+
+.vc-add-pet-greeting {
+  color: #087f70;
+  font-size: 13px;
+  font-weight: 700;
+  margin: 0 0 8px;
+}
+
+.vc-add-pet-header h1 {
+  font-family: "Manrope", sans-serif;
+  font-size: 30px;
+  font-weight: 800;
+  margin: 0 0 8px;
+}
+
+.vc-add-pet-subtitle {
+  color: #6b827c;
+  font-size: 14px;
+  margin: 0;
+}
+
+.vc-add-pet-user {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.vc-add-pet-user-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #e8f7f1;
+  color: #087f70;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+}
+
+.vc-add-pet-user strong,
+.vc-add-pet-user small {
+  display: block;
+}
+
+.vc-add-pet-user strong {
+  font-size: 14px;
+}
+
+.vc-add-pet-user small {
+  color: #84968e;
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+/* Banner */
+
+.vc-add-pet-banner {
+  background: #e8f7f1;
+  border-radius: 16px;
+  padding: 28px 32px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 28px;
+}
+
+.vc-add-pet-banner-label {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  color: #087f70;
+}
+
+.vc-add-pet-banner h2 {
+  font-family: "Manrope", sans-serif;
+  font-size: 23px;
+  font-weight: 800;
+  margin: 10px 0;
+}
+
+.vc-add-pet-banner p {
+  color: #56766c;
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 0;
+  max-width: 520px;
+}
+
+.vc-add-pet-banner-icon {
+  width: 68px;
+  height: 68px;
+  border-radius: 20px;
+  background: #ffffff;
+  color: #087f70;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30px;
+  flex-shrink: 0;
+  margin-left: 20px;
+}
+
+/* Form Card */
+
+.vc-add-pet-card {
+  background: #ffffff;
+  border: 1px solid #e4eee9;
+  border-radius: 16px;
+  padding: 32px;
+  box-shadow: 0 6px 24px rgba(23, 63, 56, 0.04);
+}
+
+.vc-add-pet-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 22px;
+  margin-bottom: 26px;
+  border-bottom: 1px solid #edf2ef;
+}
+
+.vc-add-pet-card-header h2 {
+  font-family: "Manrope", sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  margin: 0 0 7px;
+}
+
+.vc-add-pet-card-header p {
+  color: #84968e;
+  font-size: 13px;
+  margin: 0;
+}
+
+.vc-add-pet-required {
+  color: #84968e;
+  font-size: 12px;
+}
+
+/* Form Grid */
+
+.vc-add-pet-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.vc-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.vc-form-full {
+  grid-column: 1 / -1;
+}
+
+.vc-form-group label {
+  color: #294c44;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.vc-form-group input,
+.vc-form-group select,
+.vc-form-group textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 13px 15px;
+  border: 1px solid #dce8e2;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #173f38;
+  font-family: "DM Sans", sans-serif;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.vc-form-group input,
+.vc-form-group select {
+  min-height: 48px;
+}
+
+.vc-form-group textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+.vc-form-group input::placeholder,
+.vc-form-group textarea::placeholder {
+  color: #a0b0a9;
+}
+
+.vc-form-group input:focus,
+.vc-form-group select:focus,
+.vc-form-group textarea:focus {
+  border-color: #087f70;
+  box-shadow: 0 0 0 3px rgba(8, 127, 112, 0.1);
+}
+
+.vc-form-group small {
+  color: #84968e;
+  font-size: 12px;
+}
+
+/* Form Actions */
+
+.vc-add-pet-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 14px;
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid #edf2ef;
+}
+
+.vc-add-pet-cancel,
+.vc-add-pet-submit {
+  min-height: 46px;
+  padding: 0 24px;
+  border-radius: 9px;
+  font-family: "DM Sans", sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-decoration: none;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.vc-add-pet-cancel {
+  border: 1px solid #dce8e2;
+  background: #ffffff;
+  color: #49665e;
+}
+
+.vc-add-pet-cancel:hover {
+  background: #f4f8f6;
+}
+
+.vc-add-pet-submit {
+  border: none;
+  background: #087f70;
+  color: #ffffff;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.vc-add-pet-submit:hover {
+  background: #06695d;
+  transform: translateY(-1px);
+}
+
+/* Tip */
+
+.vc-add-pet-tip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #e8f7f1;
+  border-radius: 12px;
+  padding: 16px 20px;
+  margin-top: 24px;
+}
+
+.vc-add-pet-tip span {
+  font-size: 20px;
+}
+
+.vc-add-pet-tip p {
+  margin: 0;
+  color: #45675e;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* Responsive */
+
+@media (max-width: 900px) {
+  .vc-add-pet-main {
+    padding: 28px 24px;
+  }
+}
+
+@media (max-width: 600px) {
+  .vc-add-pet-main {
+    padding: 22px 16px;
+  }
+
+  .vc-add-pet-header {
+    align-items: flex-start;
+  }
+
+  .vc-add-pet-header h1 {
+    font-size: 25px;
+  }
+
+  .vc-add-pet-user {
+    display: none;
+  }
+
+  .vc-add-pet-banner {
+    padding: 22px;
+  }
+
+  .vc-add-pet-banner h2 {
+    font-size: 20px;
+  }
+
+  .vc-add-pet-banner-icon {
+    width: 48px;
+    height: 48px;
+    font-size: 22px;
+  }
+
+  .vc-add-pet-card {
+    padding: 22px 18px;
+  }
+
+  .vc-add-pet-card-header {
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .vc-add-pet-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .vc-form-full {
+    grid-column: auto;
+  }
+
+  .vc-add-pet-form-actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .vc-add-pet-cancel,
+  .vc-add-pet-submit {
+    width: 100%;
+  }
+}
