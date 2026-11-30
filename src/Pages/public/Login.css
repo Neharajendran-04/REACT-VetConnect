@@ -93,28 +93,14 @@
   font-size: 14px;
 }
 
-.register-text a,
-.admin-login a {
+.register-text a {
   color: #087f70;
   font-weight: 600;
   text-decoration: none;
 }
 
-.register-text a:hover,
-.admin-login a:hover {
+.register-text a:hover {
   text-decoration: underline;
-}
-
-.admin-login {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  margin-top: 25px;
-  padding-top: 20px;
-  border-top: 1px solid #e5eee9;
-  font-size: 14px;
-  color: #6b827c;
 }
 
 @media (max-width: 480px) {

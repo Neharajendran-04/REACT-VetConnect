@@ -45,10 +45,6 @@ function Services() {
 
           <h2>Everything Your Pet Needs</h2>
 
-          <p>
-            Comprehensive veterinary care to keep your furry
-            friends happy, healthy, and thriving.
-          </p>
         </div>
 
         <Row className="g-4">
@@ -64,7 +60,7 @@ function Services() {
                 <p>{service.description}</p>
 
                 <a href="#contact" className="service-link">
-                  Learn More <span>→</span>
+                  Contact Us <span>→</span>
                 </a>
               </div>
             </Col>

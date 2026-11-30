@@ -2,11 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   FaPaw,
-  FaHome,
   FaUserMd,
-  FaCalendarAlt,
-  FaUser,
-  FaSignOutAlt,
   FaBell,
   FaSearch,
   FaCalendarCheck,
@@ -15,32 +11,37 @@ import {
   FaTimesCircle,
   FaEllipsisH,
 } from "react-icons/fa";
+import Swal from "sweetalert2";
 
 import "./MyAppointments.css";
 import DashboardSidebar from "../../../Components/DashboardSidebar";
-import { cancelAppointmentApi, editAppointmentApi, getAppointmentApi, getPetsApi, getVetsApi } from "../../../services/apiServices";
+import {
+  cancelAppointmentApi,
+  editAppointmentApi,
+  getAppointmentApi,
+  getPetsApi,
+  getVetsApi,
+} from "../../../services/apiServices";
+
 import ViewAppointmentModal from "../Components/ViewAppointmentModal";
 import EditAppointmentModal from "../Components/EditAppointmentModal";
 import CancelAppointmentModal from "../Components/CancelAppointmentModal";
 
-
-
-
 function MyAppointments() {
-
-
   const loggedInUser = JSON.parse(
     localStorage.getItem("loggedInUser") || "null"
   );
 
   const menuRef = useRef(null);
 
-  const [appointments, setAppointments] = useState([])
-  const [pets, setPets] = useState([])
-  const [vets, setVets] = useState([])
-  const [currentPage, setCurrentPage] = useState(1)
-  const [tab, setTab] = useState("")
-  const [search, setSearch] = useState("")
+  const [appointments, setAppointments] = useState([]);
+  const [pets, setPets] = useState([]);
+  const [vets, setVets] = useState([]);
+
+  const [currentPage, setCurrentPage] = useState(1);
+  const [tab, setTab] = useState("");
+  const [search, setSearch] = useState("");
+
   const [openMenu, setOpenMenu] = useState(null);
   const [selectedAppointment, setSelectedAppointment] = useState(null);
   const [editAppointment, setEditAppointment] = useState(null);
@@ -60,12 +61,6 @@ function MyAppointments() {
     };
   }, []);
 
-  const userAppointments = appointments.filter(appointment => {
-    return appointment.userId === loggedInUser.id
-  })
-  let filteredAppointments = userAppointments;
-
-
   const getAppointmentData = async () => {
     try {
       const appointmentResponse = await getAppointmentApi();
@@ -75,15 +70,20 @@ function MyAppointments() {
       setAppointments(appointmentResponse.data);
       setPets(petResponse.data);
       setVets(vetResponse.data);
-
     } catch (error) {
       alert("Something went wrong!");
     }
   };
 
   useEffect(() => {
-    getAppointmentData()
-  }, [])
+    if (loggedInUser) {
+      getAppointmentData();
+    }
+  }, []);
+
+  const userAppointments = appointments.filter((appointment) => {
+    return appointment.userId === loggedInUser?.id;
+  });
 
   const getPetName = (petId) => {
     const pet = pets.find((pet) => {
@@ -96,20 +96,27 @@ function MyAppointments() {
   const getVet = (vetId) => {
     return vets.find((vet) => {
       return String(vet.id) === String(vetId);
-    })
-  }
+    });
+  };
 
-  const upcomingAppointments = userAppointments.filter(appointment => {
-    return appointment.status === "Pending"
-  })
+  const upcomingAppointments = userAppointments.filter((appointment) => {
+    return (
+      (appointment.status === "Pending" ||
+        appointment.status === "Confirmed") &&
+      new Date(appointment.appointmentDate) >= new Date()
+    );
+  });
 
-  const completedAppointments = userAppointments.filter(appointment => {
-    return appointment.status === "Completed"
-  })
+  const completedAppointments = userAppointments.filter((appointment) => {
+    return appointment.status === "Completed";
+  });
 
-  const cancelledAppointments = userAppointments.filter(appointment => {
-    return appointment.status === "Cancelled"
-  })
+  const cancelledAppointments = userAppointments.filter((appointment) => {
+    return appointment.status === "Cancelled";
+  });
+
+  // Filter appointments by tab
+  let filteredAppointments = userAppointments;
 
   if (tab === "1") {
     filteredAppointments = upcomingAppointments;
@@ -123,34 +130,29 @@ function MyAppointments() {
     filteredAppointments = cancelledAppointments;
   }
 
+  // Search
   if (search.trim() !== "") {
     filteredAppointments = filteredAppointments.filter((appointment) => {
-      return (
-        getVet(appointment.vetId)?.name?.toLowerCase()
-          .includes(search.toLowerCase()) ||
+      const vet = getVet(appointment.vetId);
 
+      return (
+        vet?.name?.toLowerCase().includes(search.toLowerCase()) ||
         getPetName(appointment.petId)
           .toLowerCase()
-          .includes(search.toLowerCase())
-        ||
-
-        getVet(appointment.vetId)?.clinic?.toLowerCase()
           .includes(search.toLowerCase()) ||
-
+        vet?.clinic?.toLowerCase().includes(search.toLowerCase()) ||
         appointment.appointmentDate
-          .toLowerCase()
+          ?.toLowerCase()
           .includes(search.toLowerCase()) ||
-
         appointment.status
-          .toLowerCase()
+          ?.toLowerCase()
           .includes(search.toLowerCase())
-      )
-    })
+      );
+    });
   }
 
-  const appointmentsPerPage = 4
-
-
+  // Pagination
+  const appointmentsPerPage = 4;
 
   const totalPages = Math.ceil(
     filteredAppointments.length / appointmentsPerPage
@@ -163,38 +165,63 @@ function MyAppointments() {
     startIndex + appointmentsPerPage
   );
 
-
+  // Edit appointment
   const editAppointmentData = async () => {
     const editData = {
       petId: editAppointment.petId,
       appointmentDate: editAppointment.appointmentDate,
       appointmentTime: editAppointment.appointmentTime,
       appointmentType: editAppointment.appointmentType,
-      reason: editAppointment.reason
-    }
+      reason: editAppointment.reason,
+    };
+
     try {
-      await editAppointmentApi(editAppointment.id, editData)
-      alert("Appointment updated successfully!")
+      await editAppointmentApi(editAppointment.id, editData);
 
-      setEditAppointment(null)
-      getAppointmentData()
+      Swal.fire({
+        icon: "success",
+        title: "Appointment Updated!",
+        text: "Your appointment has been updated successfully.",
+        confirmButtonColor: "#087f70",
+      });
 
+      setEditAppointment(null);
+      getAppointmentData();
     } catch (error) {
-      alert("Something went wrong!")
+      Swal.fire({
+        icon: "error",
+        title: "Update Failed",
+        text: "Something went wrong. Please try again.",
+        confirmButtonColor: "#dc3545",
+      });
     }
+  };
 
-  }
-
+  // Cancel appointment
   const cancelAppointmentData = async () => {
     try {
-      await cancelAppointmentApi(cancelAppointment.id, { status: "Cancelled" })
-      alert("Appointment cancelled successfully!");
+      await cancelAppointmentApi(cancelAppointment.id, {
+        status: "Cancelled",
+      });
+
+      Swal.fire({
+        icon: "success",
+        title: "Appointment Cancelled!",
+        text: "Your appointment has been cancelled successfully.",
+        confirmButtonColor: "#087f70",
+      });
+
       setCancelAppointment(null);
       getAppointmentData();
     } catch (error) {
-      alert("Something wennt wrong")
+      Swal.fire({
+        icon: "error",
+        title: "Cancellation Failed",
+        text: "Something went wrong. Please try again.",
+        confirmButtonColor: "#dc3545",
+      });
     }
-  }
+  };
 
   return (
     <div className="vc-appointments-page">
@@ -203,23 +230,30 @@ function MyAppointments() {
       <main className="vc-appointments-main">
         <header className="vc-appointments-header">
           <div>
-            <p className="vc-appointments-eyebrow">PET CARE MANAGEMENT</p>
+            <p className="vc-appointments-eyebrow">
+              PET CARE MANAGEMENT
+            </p>
+
             <h1>My Appointments</h1>
+
             <p className="vc-appointments-subtitle">
               Keep track of your pet's veterinary visits.
             </p>
           </div>
 
           <div className="vc-appointments-header-right">
-            <button className="vc-appointments-notification">
-              <FaBell />
-              <span></span>
-            </button>
+            
 
             <div className="vc-appointments-user">
-              <div className="vc-appointments-avatar">P</div>
+              <div className="vc-appointments-avatar">
+                {loggedInUser?.fullname?.charAt(0)?.toUpperCase() || "P"}
+              </div>
+
               <div>
-                <strong>Pet Parent</strong>
+                <strong>
+                  {loggedInUser?.fullname || "Pet Parent"}
+                </strong>
+
                 <span>Pet Owner</span>
               </div>
             </div>
@@ -227,40 +261,45 @@ function MyAppointments() {
         </header>
 
         <section className="vc-appointments-summary">
+          {/* TOTAL */}
           <div className="vc-appointment-summary-card">
             <div className="vc-summary-icon teal">
               <FaCalendarCheck />
             </div>
+
             <div>
               <p>Total Appointments</p>
               <h2>{userAppointments.length}</h2>
             </div>
           </div>
 
-          <div className="vc-appointment-summary-card">
+          <div className="vc-appointment-summary-card upcoming-card">
             <div className="vc-summary-icon blue">
               <FaClock />
             </div>
+
             <div>
               <p>Upcoming</p>
               <h2>{upcomingAppointments.length}</h2>
             </div>
           </div>
 
-          <div className="vc-appointment-summary-card">
+          <div className="vc-appointment-summary-card completed-card">
             <div className="vc-summary-icon green">
               <FaCheckCircle />
             </div>
+
             <div>
               <p>Completed</p>
               <h2>{completedAppointments.length}</h2>
             </div>
           </div>
 
-          <div className="vc-appointment-summary-card">
+          <div className="vc-appointment-summary-card cancelled-card">
             <div className="vc-summary-icon red">
               <FaTimesCircle />
             </div>
+
             <div>
               <p>Cancelled</p>
               <h2>{cancelledAppointments.length}</h2>
@@ -272,7 +311,10 @@ function MyAppointments() {
           <div className="vc-appointments-section-header">
             <div>
               <h2>Appointment History</h2>
-              <p>View and manage your veterinary appointments.</p>
+
+              <p>
+                View and manage your veterinary appointments.
+              </p>
             </div>
 
             <Link
@@ -285,19 +327,58 @@ function MyAppointments() {
 
           <div className="vc-appointments-toolbar">
             <div className="vc-appointments-tabs">
-              <button onClick={() => { setTab(""); setCurrentPage(1) }} className={tab === "" ? "active" : ""}>All</button>
-              <button className={tab === "1" ? "tab" : ""} onClick={() => { setTab("1"); setCurrentPage(1) }}>Upcoming</button>
-              <button className={tab === "2" ? "tab" : ""} onClick={() => { setTab("2"); setCurrentPage(1) }}>Completed</button>
-              <button className={tab === "3" ? "tab" : ""} onClick={() => { setTab("3"); setCurrentPage(1) }}>Cancelled</button>
+              <button
+                className={tab === "" ? "active" : ""}
+                onClick={() => {
+                  setTab("");
+                  setCurrentPage(1);
+                }}
+              >
+                All
+              </button>
+
+              <button
+                className={tab === "1" ? "active" : ""}
+                onClick={() => {
+                  setTab("1");
+                  setCurrentPage(1);
+                }}
+              >
+                Upcoming
+              </button>
+
+              <button
+                className={tab === "2" ? "active" : ""}
+                onClick={() => {
+                  setTab("2");
+                  setCurrentPage(1);
+                }}
+              >
+                Completed
+              </button>
+
+              <button
+                className={tab === "3" ? "active" : ""}
+                onClick={() => {
+                  setTab("3");
+                  setCurrentPage(1);
+                }}
+              >
+                Cancelled
+              </button>
             </div>
 
             <div className="vc-appointments-search">
               <FaSearch />
+
               <input
                 type="text"
                 placeholder="Search appointments..."
                 value={search}
-                onChange={(e) => { setSearch(e.target.value); setCurrentPage(1); }}
+                onChange={(e) => {
+                  setSearch(e.target.value);
+                  setCurrentPage(1);
+                }}
               />
             </div>
           </div>
@@ -316,84 +397,145 @@ function MyAppointments() {
               </thead>
 
               <tbody>
-                {currentAppointments.map((appointment) => (
-                  <tr key={appointment.id}>
-                    <td>
-                      <div className="vc-appointment-doctor">
-                        <div className="vc-appointment-doctor-avatar">
-                          <FaUserMd />
-                        </div>
+                {currentAppointments.length > 0 ? (
+                  currentAppointments.map((appointment) => {
+                    const vet = getVet(appointment.vetId);
 
-                        <div>
-                          <strong>{getVet(appointment.vetId)?.name}</strong>
-                          <span>{getVet(appointment.vetId)?.specialty}</span>
-                        </div>
-                      </div>
+                    return (
+                      <tr key={appointment.id}>
+                        {/* VET */}
+                        <td>
+                          <div className="vc-appointment-doctor">
+                            <div className="vc-appointment-doctor-avatar">
+                              <FaUserMd />
+                            </div>
+
+                            <div>
+                              <strong>
+                                {vet?.name || "Unknown Vet"}
+                              </strong>
+
+                              <span>
+                                {vet?.specialty || "Veterinarian"}
+                              </span>
+                            </div>
+                          </div>
+                        </td>
+
+                        <td>
+                          <span className="vc-appointment-pet">
+                            <FaPaw />
+                            {getPetName(appointment.petId)}
+                          </span>
+                        </td>
+
+                        <td>
+                          <strong className="vc-appointment-date">
+                            {appointment.appointmentDate}
+                          </strong>
+
+                          <span className="vc-appointment-time">
+                            {appointment.appointmentTime}
+                          </span>
+                        </td>
+
+                        <td>
+                          {vet?.clinic || "Not available"}
+                        </td>
+
+                        <td>
+                          <span
+                            className={`vc-appointment-status ${appointment.status.toLowerCase()}`}
+                          >
+                            {appointment.status}
+                          </span>
+                        </td>
+
+                        <td className="vc-appointment-action-cell">
+                          <button
+                            className="vc-appointment-action"
+                            onClick={() =>
+                              setOpenMenu(
+                                openMenu === appointment.id
+                                  ? null
+                                  : appointment.id
+                              )
+                            }
+                          >
+                            <FaEllipsisH />
+                          </button>
+
+                          {openMenu === appointment.id && (
+                            <div
+                              ref={menuRef}
+                              className="vc-appointment-menu"
+                            >
+                            
+                              <button
+                                onClick={() => {
+                                  setSelectedAppointment(appointment);
+                                  setOpenMenu(null);
+                                }}
+                              >
+                                View Details
+                              </button>
+
+                              {(appointment.status === "Pending" ||
+                                appointment.status === "Confirmed") && (
+                                <>
+                                  <button
+                                    onClick={() => {
+                                      setEditAppointment(appointment);
+                                      setOpenMenu(null);
+                                    }}
+                                  >
+                                    Edit Appointment
+                                  </button>
+
+                                  <button
+                                    onClick={() => {
+                                      setCancelAppointment(appointment);
+                                      setOpenMenu(null);
+                                    }}
+                                  >
+                                    Cancel Appointment
+                                  </button>
+                                </>
+                              )}
+                            </div>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })
+                ) : (
+                  <tr>
+                    <td
+                      colSpan="6"
+                      className="vc-appointments-empty"
+                    >
+                      <FaCalendarCheck />
+
+                      <h3>No appointments found</h3>
+
+                      <p>
+                        There are no appointments matching your search or
+                        selected category.
+                      </p>
                     </td>
-
-                    <td>
-                      <span className="vc-appointment-pet">
-                        <FaPaw />
-                        {getPetName(appointment.petId)}
-                      </span>
-                    </td>
-
-                    <td>
-                      <strong className="vc-appointment-date">
-                        {appointment.appointmentDate}
-                      </strong>
-                      <span className="vc-appointment-time">
-                        {appointment.appointmentTime}
-                      </span>
-                    </td>
-
-                    <td>{getVet(appointment.vetId)?.clinic}</td>
-
-                    <td>
-                      <span
-                        className={`vc-appointment-status ${appointment.status.toLowerCase()}`}
-                      >
-                        {appointment.status}
-                      </span>
-                    </td>
-
-                    <td>
-                      <button className="vc-appointment-action" onClick={() => setOpenMenu(openMenu === appointment.id ? null : appointment.id)}>
-                        <FaEllipsisH />
-
-                      </button>
-                      {openMenu === appointment.id && (
-                        <div ref={menuRef} className="vc-appointment-menu">
-                          <button onClick={() => {
-                            setSelectedAppointment(appointment);
-                            setOpenMenu(null);
-                          }}>View Details</button>
-                          <button onClick={() => {
-                            setEditAppointment(appointment);
-                            setOpenMenu(null);
-                          }}>Edit Appointment</button>
-                          <button onClick={() => {
-                            setCancelAppointment(appointment);
-                            setOpenMenu(null);
-
-                          }}>Cancel Appointment</button>
-                        </div>
-                      )}
-                    </td>
-
                   </tr>
-                ))}
-
-
+                )}
               </tbody>
             </table>
-
           </div>
 
           <div className="vc-appointments-table-footer">
             <span>
               Showing{" "}
-              {filteredAppointments.length === 0 ? 0 : startIndex + 1}-
+              {filteredAppointments.length === 0
+                ? 0
+                : startIndex + 1}
+              -
               {Math.min(
                 startIndex + appointmentsPerPage,
                 filteredAppointments.length
@@ -402,7 +544,6 @@ function MyAppointments() {
             </span>
 
             <div className="vc-appointments-pagination">
-
               <button
                 disabled={currentPage === 1}
                 onClick={() => setCurrentPage(currentPage - 1)}
@@ -410,36 +551,43 @@ function MyAppointments() {
                 Previous
               </button>
 
-              {Array.from({ length: totalPages }, (_, index) => (
-                <button
-                  key={index}
-                  className={currentPage === index + 1 ? "active" : ""}
-                  onClick={() => setCurrentPage(index + 1)}
-                >
-                  {index + 1}
-                </button>
-              ))}
+              <span>
+                Page {currentPage} of {totalPages || 1}
+              </span>
 
               <button
-                disabled={currentPage === totalPages}
+                disabled={
+                  totalPages === 0 ||
+                  currentPage === totalPages
+                }
                 onClick={() => setCurrentPage(currentPage + 1)}
               >
                 Next
               </button>
-
             </div>
           </div>
         </section>
 
         {selectedAppointment && (
-          <ViewAppointmentModal appointment={selectedAppointment} pets={pets} vets={vets} onClose={() => setSelectedAppointment(null)} />
+          <ViewAppointmentModal
+            appointment={selectedAppointment}
+            pets={pets}
+            vets={vets}
+            onClose={() => setSelectedAppointment(null)}
+          />
         )}
 
         {editAppointment && (
-          <EditAppointmentModal appointment={editAppointment} pets={pets} onChange={setEditAppointment} onClose={() => setEditAppointment(null)} onSave={editAppointmentData}
+          <EditAppointmentModal
+            appointment={editAppointment}
+            pets={pets}
+            onChange={setEditAppointment}
+            onClose={() => setEditAppointment(null)}
+            onSave={editAppointmentData}
           />
         )}
       </main>
+
       {cancelAppointment && (
         <CancelAppointmentModal
           appointment={cancelAppointment}

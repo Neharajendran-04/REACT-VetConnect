@@ -1,13 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
-  FaPaw,
-  FaHome,
-  FaUserMd,
-  FaCalendarAlt,
-  FaUser,
-  FaSignOutAlt,
-  FaBell,
   FaSearch,
   FaMapMarkerAlt,
   FaStar,
@@ -19,21 +12,28 @@ import "./FindVet.css";
 import DashboardSidebar from "../../../Components/DashboardSidebar";
 import { getVetsApi } from "../../../services/apiServices";
 
-function FindVeterinarian() {
+function FindVeterinarian({ isDashboard = false }) {
   const [veterinarians, setVeterinarians] = useState([])
   const [search, setSearch] = useState("");
   const [specialty, setSpecialty] = useState("All");
 
-  const fetchVets = async() => {
-   try{
-     const response = await getVetsApi()
+  const fetchVets = async () => {
+    try {
+      const response = await getVetsApi()
       setVeterinarians(response.data)
-  }catch(error){
-   }}
+    } catch (error) {
+      console.error("Failed to fetch veterinarians:", error);
+    }
+  }
 
-   useEffect(() => {
-      fetchVets()
-   }, [])
+  useEffect(() => {
+    fetchVets()
+  }, [])
+
+  const specialties = [
+    "All",
+    ...new Set(veterinarians.map((doctor) => doctor.specialty))
+  ];
 
   const filteredVeterinarians = veterinarians.filter((doctor) => {
     const matchesSearch =
@@ -49,9 +49,8 @@ function FindVeterinarian() {
 
 
   return (
-    <div className="vc-vet-page">
-      <DashboardSidebar />
-
+    <div className={`vc-vet-page ${isDashboard ? "dashboard-vet-page" : "public-vet-page"}`}>
+      {isDashboard && <DashboardSidebar />}
       <main className="vc-vet-main">
         <header className="vc-vet-header">
           <div>
@@ -67,9 +66,6 @@ function FindVeterinarian() {
             </p>
           </div>
 
-          <button className="vc-vet-notification" aria-label="Notifications">
-            <FaBell />
-          </button>
         </header>
 
         <section className="vc-vet-search-section">
@@ -82,8 +78,6 @@ function FindVeterinarian() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
-
-            <button type="button">Search</button>
           </div>
 
           <div className="vc-vet-filter">
@@ -93,16 +87,11 @@ function FindVeterinarian() {
               value={specialty}
               onChange={(e) => setSpecialty(e.target.value)}
             >
-              <option value="All">All Specialties</option>
-              <option value="General Veterinarian">
-                General Veterinarian
-              </option>
-              <option value="Pet Dermatologist">
-                Pet Dermatologist
-              </option>
-              <option value="Animal Surgeon">
-                Animal Surgeon
-              </option>
+              {specialties.map((item) => (
+                <option key={item} value={item}>
+                  {item === "All" ? "All Specialties" : item}
+                </option>
+              ))}
             </select>
           </div>
         </section>
@@ -155,7 +144,9 @@ function FindVeterinarian() {
 
                 <div className="vc-vet-card-actions">
                   <Link
-                    to={`/book-appointment/${doctor.id}`}
+                    to={isDashboard
+                      ? `/user/appointments/book/${doctor.id}`
+                      : `/login`}
                     className="vc-vet-book-btn"
                   >
                     Book <FaArrowRight />

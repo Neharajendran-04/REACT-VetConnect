@@ -1,44 +1,28 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Container, Row, Col } from "react-bootstrap";
 import { FaStar, FaMapMarkerAlt } from "react-icons/fa";
 import { Link } from "react-router-dom";
+import { getVetsApi } from "../services/apiServices";
 import "./Doctors.css";
 
 function Doctors() {
-  const doctors = [
-    {
-      name: "Dr. Emily Carter",
-      specialization: "Small Animal Specialist",
-      experience: "8 years experience",
-      location: "Kochi, Kerala",
-      rating: "4.9",
-      image: "/vetenarians/vet1.png",
-    },
-    {
-      name: "Dr. James Wilson",
-      specialization: "Veterinary Surgeon",
-      experience: "10 years experience",
-      location: "Thrissur, Kerala",
-      rating: "4.8",
-      image:  "/vetenarians/vet2.png",
-    },
-    {
-      name: "Dr. Sophia Martin",
-      specialization: "Pet Dermatologist",
-      experience: "6 years experience",
-      location: "Calicut, Kerala",
-      rating: "4.9",
-      image: "/vetenarians/vet3.png",
-    },
-    {
-      name: "Dr. Daniel Thomas",
-      specialization: "Animal Care Specialist",
-      experience: "7 years experience",
-      location: "Trivandrum, Kerala",
-      rating: "4.7",
-      image:  "/vetenarians/vet4.png",
-    },
-  ];
+  const [doctors, setDoctors] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchDoctors = async () => {
+      try {
+        const response = await getVetsApi();
+        setDoctors(response.data);
+      } catch (error) {
+        console.error("Failed to fetch veterinarians:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchDoctors();
+  }, []);
 
   return (
     <section className="doctors-section" id="doctors">
@@ -47,60 +31,68 @@ function Doctors() {
           <span className="doctors-badge">OUR VETERINARIANS</span>
 
           <h2>Meet Our Trusted Veterinarians</h2>
-
-          <p>
-            Experienced and compassionate professionals dedicated
-            to keeping your pets healthy and happy.
-          </p>
         </div>
 
-        <Row className="g-4">
-          {doctors.map((doctor, index) => (
-            <Col md={6} lg={3} key={index}>
-              <div className="doctor-card">
-                <div className="doctor-image-wrapper">
-                  <img
-                    src={doctor.image}
-                    alt={doctor.name}
-                    className="doctor-image"
-                  />
+        {loading ? (
+          <p className="text-center">Loading veterinarians...</p>
+        ) : (
+          <Row className="g-4">
+            {doctors.slice(0, 4).map((doctor) => (
+              <Col md={6} lg={3} key={doctor.id}>
+                <div className="doctor-card">
 
-                  <div className="doctor-rating">
-                    <FaStar />
-                    <span>{doctor.rating}</span>
-                  </div>
-                </div>
+                  <div className="doctor-image-wrapper">
+                    <img
+                      src={doctor.image}
+                      alt={doctor.name}
+                      className="doctor-image"
+                    />
 
-                <div className="doctor-info">
-                  <h3>{doctor.name}</h3>
-
-                  <p className="doctor-specialization">
-                    {doctor.specialization}
-                  </p>
-
-                  <p className="doctor-experience">
-                    {doctor.experience}
-                  </p>
-
-                  <div className="doctor-location">
-                    <FaMapMarkerAlt />
-                    <span>{doctor.location}</span>
+                    <div className="doctor-rating">
+                      <FaStar />
+                      <span>{doctor.rating}</span>
+                    </div>
                   </div>
 
-                  <Link
-                    to="/select-portal"
-                    className="doctor-book-btn"
-                  >
-                    Book Appointment
-                  </Link>
+                  <div className="doctor-info">
+                    <h3>{doctor.name}</h3>
+
+                    <p className="doctor-specialization">
+                      {doctor.specialty}
+                    </p>
+
+                    <p className="doctor-experience">
+                      {doctor.experience}
+                    </p>
+
+                    <div className="doctor-location">
+                      <FaMapMarkerAlt />
+                      <span>{doctor.clinic}</span>
+                    </div>
+
+                    <p className="doctor-availability">
+                      {doctor.availability}
+                    </p>
+
+                    <Link
+                      to="/login"
+                      className="doctor-book-btn"
+                    >
+                      Book Appointment
+                    </Link>
+                  </div>
+
                 </div>
-              </div>
-            </Col>
-          ))}
-        </Row>
+              </Col>
+            ))}
+          </Row>
+        )}
 
         <div className="doctors-footer">
-          <Link to="/select-portal" className="view-doctors-btn">
+          <Link
+            to="/find-vet"
+            className="view-doctors-btn"
+          >
             View All Veterinarians →
           </Link>
         </div>

@@ -1,0 +1,78 @@
+.vc-not-found-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 30px 20px;
+  background: #f7faf8;
+  font-family: "DM Sans", sans-serif;
+  color: #173f38;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.vc-not-found-content {
+  max-width: 550px;
+  width: 100%;
+}
+
+.vc-not-found-gif {
+  width: 280px;
+  max-width: 100%;
+  display: block;
+  margin: 0 auto 10px;
+}
+
+.vc-not-found-content h1 {
+  margin: 0;
+  font-size: 70px;
+  font-weight: 800;
+  color: #087f70;
+  line-height: 1;
+}
+
+.vc-not-found-content h2 {
+  margin: 10px 0 8px;
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.vc-not-found-content p {
+  margin: 0 0 25px;
+  color: #6b7d78;
+  font-size: 15px;
+}
+
+.vc-not-found-button {
+  display: inline-block;
+  padding: 12px 24px;
+  background: #087f70;
+  color: #fff;
+  text-decoration: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  transition: 0.2s ease;
+}
+
+.vc-not-found-button:hover {
+  background: #06695d;
+}
+
+@media (max-width: 500px) {
+  .vc-not-found-gif {
+    width: 230px;
+  }
+
+  .vc-not-found-content h1 {
+    font-size: 55px;
+  }
+
+  .vc-not-found-content h2 {
+    font-size: 23px;
+  }
+
+  .vc-not-found-content p {
+    font-size: 13px;
+  }
+}

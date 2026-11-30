@@ -1,7 +1,6 @@
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
 import { FaPaw } from "react-icons/fa";
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { checkEmailApi, registerApi } from "../../services/apiServices";
 import "./Register.css";
 
@@ -13,7 +12,7 @@ function Register() {
        email: "",
       phone: "", 
       password: "",
-      confirmPassword: "" 
+      confirmPassword: "",
     })
 
   const addUser = async (e) => {
@@ -37,7 +36,8 @@ function Register() {
       email: user.email,
       phone: user.phone,
       password: user.password,
-      role: "user"
+      role: "user",
+     createdAt: new Date().toLocaleDateString()
     };
 
     const response = await registerApi(newUser);

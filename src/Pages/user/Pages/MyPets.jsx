@@ -1,35 +1,61 @@
 
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import {FaPaw,FaHome,FaUserMd,FaCalendarAlt,FaUser,FaSignOutAlt,FaBell,FaPlus,FaSearch,FaMars,FaVenus,FaEllipsisH,FaHeartbeat,FaCalendarCheck,FaArrowRight} from "react-icons/fa";
+import { FaPaw,FaBell, FaPlus, FaSearch, FaMars, FaVenus, FaEllipsisH,  FaHeartbeat, FaCalendarCheck, FaArrowRight } from "react-icons/fa";
 import "./MyPets.css";
 import DashboardSidebar from "../../../Components/DashboardSidebar";
-import { getPetsApi } from "../../../services/apiServices";
+import {
+  getPetsApi,
+  getAppointmentsApiByUserId
+} from "../../../services/apiServices";
 
 
 function MyPets() {
 
-   const [pets, setPets] = useState([])
-    
-    const loggedInUser = JSON.parse(
-      localStorage.getItem("loggedInUser") || "null"
-    );
-    
-    const getPets = async() => {
-      try{
+  const [pets, setPets] = useState([])
+  const [appointments, setAppointments] = useState([]);
+  const [searchTerm, setSearchTerm] = useState("");
+
+  const loggedInUser = JSON.parse(
+    localStorage.getItem("loggedInUser") || "null"
+  );
+
+  const getPets = async () => {
+    try {
       const response = await getPetsApi(loggedInUser.id)
       setPets(response.data)
       console.log(response);
-    }catch(error){
+    } catch (error) {
       console.error("Failed to fetch pets:", error);
-    }   
     }
-    useEffect(()=> {
-      if(loggedInUser){
-            getPets()
-      }
-   },[])
-  
+  }
+  const getAppointments = async () => {
+    try {
+      const response = await getAppointmentsApiByUserId(loggedInUser.id);
+      setAppointments(response.data);
+      console.log(response);
+    } catch (error) {
+      console.error("Failed to fetch appointments:", error);
+    }
+  };
+
+  const upcomingVisits = appointments.filter(
+  (appointment) =>
+    (appointment.status === "Pending" ||
+      appointment.status === "Confirmed") &&
+    new Date(appointment.appointmentDate) >= new Date()
+);
+  const filteredPets = pets.filter((pet) =>
+    pet.name.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  useEffect(() => {
+    if (loggedInUser) {
+      getPets()
+      getAppointments()
+    }
+  }, [])
+
   return (
     <div className="vc-pets-layout">
       <DashboardSidebar />
@@ -44,15 +70,15 @@ function MyPets() {
           </div>
 
           <div className="vc-pets-header-actions">
-            <button className="vc-pets-notification" type="button">
-              <FaBell />
-              <span></span>
-            </button>
+            
 
             <div className="vc-pets-user">
-              <div className="vc-pets-user-avatar">P</div>
+              <div className="vc-pets-user-avatar">
+                {loggedInUser?.fullname?.charAt(0)?.toUpperCase() || "P"}
+              </div>
+
               <div>
-                <strong>Pet Parent</strong>
+                <strong>{loggedInUser?.fullname || "Pet Parent"}</strong>
                 <small>Pet Owner</small>
               </div>
             </div>
@@ -80,7 +106,7 @@ function MyPets() {
             </div>
             <div>
               <span>Total Pets</span>
-              <strong>03</strong>
+              <strong>{pets.length}</strong>
             </div>
           </div>
 
@@ -90,17 +116,7 @@ function MyPets() {
             </div>
             <div>
               <span>Upcoming Visits</span>
-              <strong>01</strong>
-            </div>
-          </div>
-
-          <div className="vc-pets-overview-card">
-            <div className="vc-pets-overview-icon orange">
-              <FaHeartbeat />
-            </div>
-            <div>
-              <span>Health Records</span>
-              <strong>08</strong>
+              <strong>{upcomingVisits.length}</strong>
             </div>
           </div>
         </section>
@@ -121,14 +137,21 @@ function MyPets() {
           <div className="vc-pets-toolbar">
             <div className="vc-pets-search">
               <FaSearch />
-              <input type="text" placeholder="Search pets by name..." />
+              <input
+                type="text"
+                placeholder="Search pets by name..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+              />
             </div>
 
-            <span className="vc-pets-count">Showing 3 pets</span>
+            <span className="vc-pets-count">
+              Showing {filteredPets.length} {filteredPets.length === 1 ? "pet" : "pets"}
+            </span>
           </div>
 
           <div className="vc-pets-grid">
-            {pets.map((pet) => (
+            {filteredPets.map((pet) => (
               <article className="vc-pets-card" key={pet.id}>
                 <div className={`vc-pets-card-top ${pet.color}`}>
                   <button className="vc-pets-more-button" type="button">
@@ -164,7 +187,9 @@ function MyPets() {
                   <div className="vc-pets-details">
                     <div>
                       <span>Age</span>
-                      <strong>{pet.age}</strong>
+                      <strong>
+                        {new Date().getFullYear() - new Date(pet.dob).getFullYear()} years
+                      </strong>
                     </div>
                     <div>
                       <span>Gender</span>
@@ -179,16 +204,7 @@ function MyPets() {
                     </div>
                   </div>
 
-                  <div className="vc-pets-visit-info">
-                    <div>
-                      <span>Last Visit</span>
-                      <strong>{pet.lastVisit}</strong>
-                    </div>
-                    <div>
-                      <span>Next Visit</span>
-                      <strong>{pet.nextVisit}</strong>
-                    </div>
-                  </div>
+
 
                   <div className="vc-pets-card-actions">
                     <Link
@@ -212,21 +228,6 @@ function MyPets() {
           </div>
         </section>
 
-        <section className="vc-pets-health-tip">
-          <div className="vc-pets-health-tip-icon">
-            <FaHeartbeat />
-          </div>
-          <div>
-            <h3>Keep your pets healthy</h3>
-            <p>
-              Regular checkups and vaccinations help your pets live
-              happier, healthier lives.
-            </p>
-          </div>
-          <Link to="/user/medical-records">
-            View Medical Records <FaArrowRight />
-          </Link>
-        </section>
       </main>
     </div>
   );

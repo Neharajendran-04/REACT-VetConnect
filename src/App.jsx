@@ -15,6 +15,9 @@ import Home from './Pages/public/Home'
 import ManageUsers from './Pages/admin/Pages/ManageUsers'
 import FindVet from './Pages/user/Pages/FindVet'
 import AddPet from './Pages/user/Pages/AddPet'
+import ManageMessage from './Pages/admin/Pages/ManageMessage'
+import Pnf from './Pages/Pnf'
+
 
 
 
@@ -29,15 +32,17 @@ function App() {
         <Route path='/' element={<Home />} />
         <Route path='/login' element={<Login />} />
         <Route path='/register' element={<Register />} />
+        <Route path="/find-vet" element={<FindVet />} />
 
         {/* User paths */}
         <Route path='/user/dashboard' element={<Dashboard />} />
         <Route path='/user/pets' element={<MyPets />} />
         <Route path='/user/pets/:petId' element={<PetDetails />} />
         <Route path='/user/appointments/book' element={<BookAppointments />} />
+        <Route path='/user/appointments/book/:vetId' element={<BookAppointments />}/>
         <Route path='/user/appointments' element={<MyAppointments />} />
         <Route path='/user/profile' element={<MyProfile />} />
-        <Route path='/user/find-vet' element={<FindVet />} />
+        <Route path='/user/find-vet' element={<FindVet  isDashboard={true}/>} />
         <Route path="/user/pets/add-pet" element={<AddPet />} />
 
         {/* Admin paths */}
@@ -45,6 +50,9 @@ function App() {
         <Route path='/admin/appointments' element={<ManageAppointments />} />
         <Route path='/admin/doctors' element={<ManageDoctors />} />
         <Route path='/admin/users' element={<ManageUsers />} />
+        <Route path='/admin/messages' element={<ManageMessage />} />
+
+        <Route path='/*' element={<Pnf />} />
 
       </Routes>
     </>

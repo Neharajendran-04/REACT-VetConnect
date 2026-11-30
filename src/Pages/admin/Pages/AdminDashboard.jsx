@@ -124,9 +124,7 @@ function AdminDashboard() {
           </div>
 
           <div className="admin-dashboard-header-right">
-            <button className="admin-dashboard-notification">
-              <FaBell />
-            </button>
+           
 
             <div className="admin-dashboard-profile">
               <div className="admin-dashboard-avatar">A</div>

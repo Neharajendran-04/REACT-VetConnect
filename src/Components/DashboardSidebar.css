@@ -1,5 +1,5 @@
 
-/* Sidebar */
+
 
 .vc-sidebar {
   position: sticky;
@@ -67,7 +67,7 @@
   background: #fff0f0;
 }
 
-/* Tablet and mobile */
+
 
 @media (max-width: 900px) {
   .vc-sidebar {

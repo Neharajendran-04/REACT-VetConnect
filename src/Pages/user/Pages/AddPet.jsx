@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { FaPaw, FaPlus, FaArrowLeft } from "react-icons/fa";
@@ -7,49 +6,53 @@ import DashboardSidebar from "../../../Components/DashboardSidebar";
 import { savePetApi } from "../../../services/apiServices";
 
 function AddPet() {
-  const navigate = useNavigate()
-   const [petDetails, setPetDetails] = useState({
-    name : "",
-    species: "",
-    breed : "",
-    gender : "",
-    dob : "",
-    color : "",
-    weight : "",
-    microchipId : "",
-    image: "",
-    notes : ""
-  })
-  const handleChange = (e) => {
-     
-  const { name, value } = e.target;
+  const navigate = useNavigate();
 
-  setPetDetails({
-    ...petDetails,
-    [name]: value
+  const [petDetails, setPetDetails] = useState({
+    name: "",
+    species: "",
+    breed: "",
+    gender: "",
+    dob: "",
+    color: "",
+    weight: "",
+    microchipId: "",
+    image: "",
+    notes: ""
   });
-};
-   const loggedInUser = JSON.parse(
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+
+    setPetDetails({
+      ...petDetails,
+      [name]: value
+    });
+  };
+
+  const loggedInUser = JSON.parse(
     localStorage.getItem("loggedInUser") || "null"
   );
-  const handleSave = async(e) => {
-     e.preventDefault();
+
+  const handleSave = async (e) => {
+    e.preventDefault();
+
     const newPetDetails = {
       ...petDetails,
-      userId : loggedInUser.id
-    }
-   try{
-     const response = await savePetApi(newPetDetails)
+      userId: loggedInUser.id
+    };
 
-    if(response.status === 201){
-      alert('Pet added successfully!')
-      navigate('/user/pets')
+    try {
+      const response = await savePetApi(newPetDetails);
+
+      if (response.status === 201) {
+        alert("Pet added successfully!");
+        navigate("/user/pets");
+      }
+    } catch (error) {
+      alert("failed to add pet details");
     }
-  }catch(error){
-      alert('failed to add pet details')
-  }
-  }
- 
+  };
 
   return (
     <div className="vc-add-pet-layout">
@@ -57,13 +60,14 @@ function AddPet() {
 
       <main className="vc-add-pet-main">
 
-        {/* Header */}
         <header className="vc-add-pet-header">
           <div>
             <p className="vc-add-pet-greeting">
-              Pet Parent Portal
+              PET PARENT PORTAL
             </p>
+
             <h1>Add a New Pet</h1>
+
             <p className="vc-add-pet-subtitle">
               Create a profile for your furry family member.
             </p>
@@ -71,25 +75,30 @@ function AddPet() {
 
           <div className="vc-add-pet-user">
             <div className="vc-add-pet-user-avatar">
-              P
+              {loggedInUser?.fullname?.charAt(0)?.toUpperCase() || "P"}
             </div>
+
             <div>
-              <strong>Pet Parent</strong>
+              <strong>{loggedInUser?.fullname || "Pet Parent"}</strong>
               <small>Pet Owner</small>
             </div>
           </div>
         </header>
 
-        {/* Welcome Banner */}
         <section className="vc-add-pet-banner">
-          <div>
+          <div className="vc-add-pet-banner-content">
             <span className="vc-add-pet-banner-label">
-              PET PROFILE
+              NEW PET PROFILE
             </span>
-            <h2>Every pet deserves the best care.</h2>
+
+            <h2>
+              Tell us about your best friend.
+            </h2>
+
             <p>
-              Add your pet's information to help us provide
-              personalized veterinary care.
+              Add a few details about your pet so we can keep
+              their veterinary information organized and provide
+              personalized care.
             </p>
           </div>
 
@@ -98,171 +107,223 @@ function AddPet() {
           </div>
         </section>
 
-        {/* Form Card */}
         <section className="vc-add-pet-card">
 
           <div className="vc-add-pet-card-header">
             <div>
-              <h2>Basic Information</h2>
+              <span className="vc-add-pet-section-label">
+                PET INFORMATION
+              </span>
+
+              <h2>Pet Profile Details</h2>
+
               <p>
-                Enter your pet's details below.
+                Fill in the information below to create your pet's profile.
               </p>
             </div>
 
-            <span className="vc-add-pet-required">
-              * Required fields
-            </span>
+            <div className="vc-add-pet-required">
+              <span>*</span>
+              Required
+            </div>
           </div>
 
           <form onSubmit={handleSave}>
+
             <div className="vc-add-pet-form-grid">
 
               <div className="vc-form-group">
-                <label htmlFor="name">Pet Name *</label>
-                <input
-                  type="text"
-                  id="name"
-                  name="name"
-                  placeholder="Enter your pet's name"
-                  onChange={handleChange}
-                   value={petDetails.name}
-                  required
-                />
+                <label htmlFor="name">
+                  Pet Name <span>*</span>
+                </label>
+
+                <div className="vc-input-wrapper">
+                  <FaPaw />
+
+                  <input
+                    type="text"
+                    id="name"
+                    name="name"
+                    placeholder="e.g. Max"
+                    onChange={handleChange}
+                    value={petDetails.name}
+                    required
+                  />
+                </div>
+              </div>
+
+              <div className="vc-form-group vc-species-field">
+                <label htmlFor="species">
+                  Species <span>*</span>
+                </label>
+
+                <div className="vc-input-wrapper">
+                  <select
+                    id="species"
+                    name="species"
+                    onChange={handleChange}
+                    value={petDetails.species}
+                    required
+                  >
+                    <option value="">Select species</option>
+                    <option value="Dog">Dog</option>
+                    <option value="Cat">Cat</option>
+                    <option value="Bird">Bird</option>
+                    <option value="Rabbit">Rabbit</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
               </div>
 
               <div className="vc-form-group">
-                <label htmlFor="species">Species *</label>
-                <select
-                  id="species"
-                  name="species"
-                  onChange={handleChange}
-                  value={petDetails.species}
-                  required
-                >
-                  <option value="">Select species</option>
-                  <option value="Dog">Dog</option>
-                  <option value="Cat">Cat</option>
-                  <option value="Bird">Bird</option>
-                  <option value="Rabbit">Rabbit</option>
-                  <option value="Other">Other</option>
-                </select>
+                <label htmlFor="breed">
+                  Breed
+                </label>
+
+                <div className="vc-input-wrapper">
+                  <input
+                    type="text"
+                    id="breed"
+                    name="breed"
+                    placeholder="e.g. Golden Retriever"
+                    value={petDetails.breed}
+                    onChange={handleChange}
+                  />
+                </div>
               </div>
 
               <div className="vc-form-group">
-                <label htmlFor="breed">Breed</label>
-                <input
-                  type="text"
-                  id="breed"
-                  name="breed"
-                  placeholder="Enter breed"
-                  value={petDetails.breed}
-                  onChange={handleChange}
+                <label htmlFor="gender">
+                  Gender <span>*</span>
+                </label>
 
-                />
+                <div className="vc-input-wrapper">
+                  <select
+                    id="gender"
+                    name="gender"
+                    value={petDetails.gender}
+                    onChange={handleChange}
+                    required
+                  >
+                    <option value="">Select gender</option>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                  </select>
+                </div>
               </div>
 
               <div className="vc-form-group">
-                <label htmlFor="gender">Gender *</label>
-                <select
-                  id="gender"
-                  name="gender"
-                  value={petDetails.gender}
-                  onChange={handleChange}
-                  required
-                >
-                  <option value="">Select gender</option>
-                  <option value="Male">Male</option>
-                  <option value="Female">Female</option>
-                </select>
+                <label htmlFor="dateOfBirth">
+                  Date of Birth <span>*</span>
+                </label>
+
+                <div className="vc-input-wrapper">
+                  <input
+                    type="date"
+                    id="dateOfBirth"
+                    name="dob"
+                    value={petDetails.dob}
+                    onChange={handleChange}
+                    required
+                  />
+                </div>
               </div>
 
               <div className="vc-form-group">
-                <label htmlFor="dateOfBirth">Date of Birth *</label>
-                <input
-                  type="date"
-                  id="dateOfBirth"
-                  name="dob"
-                  value={petDetails.dob}
-                  onChange={handleChange}
-                  required
-                />
+                <label htmlFor="color">
+                  Color
+                </label>
+
+                <div className="vc-input-wrapper">
+                  <input
+                    type="text"
+                    id="color"
+                    name="color"
+                    placeholder="e.g. Golden, Black, White"
+                    onChange={handleChange}
+                    value={petDetails.color}
+                  />
+                </div>
               </div>
 
               <div className="vc-form-group">
-                <label htmlFor="color">Color</label>
-                <input
-                  type="text"
-                  id="color"
-                  name="color"
-                  placeholder="e.g. Golden, Black, White"
-                  onChange={handleChange}
-                   value={petDetails.color}
-         
-                />
+                <label htmlFor="weight">
+                  Weight
+                </label>
+
+                <div className="vc-input-wrapper vc-input-unit">
+                  <input
+                    type="number"
+                    id="weight"
+                    name="weight"
+                    placeholder="Enter weight"
+                    min="0"
+                    step="0.1"
+                    onChange={handleChange}
+                    value={petDetails.weight}
+                  />
+
+                  <span>kg</span>
+                </div>
               </div>
 
               <div className="vc-form-group">
-                <label htmlFor="weight">Weight (kg)</label>
-                <input
-                  type="number"
-                  id="weight"
-                  name="weight"
-                  placeholder="Enter weight"
-                  min="0"
-                  step="0.1"
-                  onChange={handleChange}
-                   value={petDetails.weight}
-             
+                <label htmlFor="microchipId">
+                  Microchip ID
+                </label>
 
-                />
-              </div>
-
-              <div className="vc-form-group">
-                <label htmlFor="microchipId">Microchip ID</label>
-                <input
-                  type="text"
-                  id="microchipId"
-                  name="microchipId"
-                  placeholder="Enter microchip ID"
-                  onChange={handleChange}
-                   value={petDetails.microchipId}
-     
-              
-                />
+                <div className="vc-input-wrapper">
+                  <input
+                    type="text"
+                    id="microchipId"
+                    name="microchipId"
+                    placeholder="Enter microchip ID"
+                    onChange={handleChange}
+                    value={petDetails.microchipId}
+                  />
+                </div>
               </div>
 
               <div className="vc-form-group vc-form-full">
-                <label htmlFor="image">Pet Image URL</label>
-                <input
-                  type="url"
-                  id="image"
-                  name="image"
-                  placeholder="https://example.com/pet-image.jpg"
-                  onChange={handleChange}
-                   value={petDetails.image}
-                
-                />
+                <label htmlFor="image">
+                  Pet Image URL
+                </label>
+
+                <div className="vc-input-wrapper">
+                  <input
+                    type="url"
+                    id="image"
+                    name="image"
+                    placeholder="https://example.com/pet-image.jpg"
+                    onChange={handleChange}
+                    value={petDetails.image}
+                  />
+                </div>
+
                 <small>
-                  Optional. Leave empty to use a default pet image.
+                  Optional — add an image URL to display your pet's photo.
                 </small>
               </div>
 
               <div className="vc-form-group vc-form-full">
-                <label htmlFor="notes">Additional Notes</label>
+                <label htmlFor="notes">
+                  Additional Notes
+                </label>
+
                 <textarea
                   id="notes"
                   name="notes"
-                  placeholder="Allergies, special care needs, or other information..."
-                  rows="4"
+                  placeholder="Add allergies, special care needs, medical information, or anything else your veterinarian should know..."
+                  rows="5"
                   onChange={handleChange}
-                   value={petDetails.notes}
-                 
+                  value={petDetails.notes}
                 />
               </div>
 
             </div>
 
             <div className="vc-add-pet-form-actions">
+
               <Link
                 to="/user/pets"
                 className="vc-add-pet-cancel"
@@ -278,17 +339,23 @@ function AddPet() {
                 <FaPlus />
                 Add Pet
               </button>
+
             </div>
+
           </form>
         </section>
 
-        {/* Helpful Tip */}
         <div className="vc-add-pet-tip">
           <span>💚</span>
-          <p>
-            Keeping your pet's profile updated helps us provide
-            better veterinary care.
-          </p>
+
+          <div>
+            <strong>Keep your pet's profile updated</strong>
+
+            <p>
+              Accurate information helps your veterinarian provide
+              safer and more personalized care.
+            </p>
+          </div>
         </div>
 
       </main>

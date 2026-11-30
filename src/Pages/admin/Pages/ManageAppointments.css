@@ -6,7 +6,6 @@
   font-family: "DM Sans", sans-serif;
 }
 
-/* Sidebar */
 .appointments-sidebar {
   width: 250px;
   min-width: 250px;
@@ -72,7 +71,6 @@
   margin-top: auto;
 }
 
-/* Main content */
 .appointments-main {
   flex: 1;
   min-width: 0;
@@ -99,39 +97,41 @@
   font-size: 14px;
 }
 
-.admin-profile {
+.admin-doctors-admin-profile {
   display: flex;
   align-items: center;
   gap: 12px;
 }
 
-.admin-avatar {
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: #e8f7f1;
-  color: #087f70;
-  font-weight: 700;
+.admin-doctors-admin-profile > div:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
 }
 
-.admin-profile strong,
-.admin-profile span {
-  display: block;
-}
-
-.admin-profile strong {
+.admin-doctors-admin-profile strong {
+  color: #06695d;
   font-size: 14px;
 }
 
-.admin-profile span {
-  margin-top: 4px;
+.admin-doctors-admin-profile span {
+  color: #6b7280;
   font-size: 12px;
-  color: #84968e;
 }
 
-/* Statistics */
+.admin-doctors-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #087f70, #06695d);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+
 .appointment-stats {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -157,7 +157,6 @@
   color: #173f38;
 }
 
-/* Appointment table */
 .appointments-content {
   background: #ffffff;
   padding: 25px;
@@ -326,7 +325,6 @@
   color: #84968e;
 }
 
-/* Responsive */
 @media (max-width: 1100px) {
   .appointment-stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -395,4 +393,39 @@
   .appointment-stats {
     grid-template-columns: 1fr;
   }
+}
+
+.appointment-status-select {
+  width: 125px;
+  padding: 8px 28px 8px 10px;
+  border: 1px solid #d9e5e1;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #173f38;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  outline: none;
+  transition: 0.2s ease;
+}
+
+.appointment-status-select:hover {
+  border-color: #087f70;
+}
+
+.appointment-status-select:focus {
+  border-color: #087f70;
+  box-shadow: 0 0 0 2px rgba(8, 127, 112, 0.1);
+}
+
+.appointment-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.no-action {
+  font-size: 12px;
+  color: #8a9995;
+  font-weight: 500;
 }

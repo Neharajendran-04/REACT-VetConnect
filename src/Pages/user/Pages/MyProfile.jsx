@@ -2,7 +2,6 @@ import React, { useState } from "react";
 import {
   FaUser,
   FaBell,
-  FaCamera,
   FaEnvelope,
   FaPhone,
   FaLock,
@@ -11,7 +10,7 @@ import {
 
 import "./MyProfile.css";
 import DashboardSidebar from "../../../Components/DashboardSidebar";
-
+import Swal from "sweetalert2";
 import {
   editUserApi,
   changePasswordApi
@@ -38,8 +37,6 @@ function MyProfile() {
     newPassword: "",
     confirmPassword: ""
   });
-
-  const [showPhotoMenu, setShowPhotoMenu] = useState(false);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -71,7 +68,11 @@ function MyProfile() {
       !profile.email.trim() ||
       !profile.phone.trim()
     ) {
-      alert("Please fill in all profile details!");
+      Swal.fire({
+        icon: "warning",
+        title: "Missing Information",
+        text: "Please fill in all profile details."
+      });
       return;
     }
 
@@ -102,21 +103,26 @@ function MyProfile() {
           JSON.stringify(updatedUser)
         );
 
-        alert("Profile updated successfully!");
+        Swal.fire({
+          icon: "success",
+          title: "Profile Updated!",
+          text: "Your profile has been updated successfully.",
+          confirmButtonColor: "#087f70"
+        });
 
         setIsEditing(false);
 
-        window.location.reload();
       }
 
     } catch (error) {
 
-      console.error(
-        "Failed to update profile:",
-        error
-      );
 
-      alert("Failed to update profile!");
+      Swal.fire({
+        icon: "error",
+        title: "Update Failed",
+        text: "Failed to update your profile. Please try again.",
+        confirmButtonColor: "#dc3545"
+      });
     }
   };
 
@@ -195,129 +201,12 @@ function MyProfile() {
 
     } catch (error) {
 
-      console.error(
-        "Failed to change password:",
-        error
-      );
-
-      alert("Failed to change password!");
-    }
-  };
-
-  const handleProfileImage = async (e) => {
-
-    const imageFile = e.target.files[0];
-
-    if (!imageFile) {
-      return;
-    }
-
-    if (!imageFile.type.startsWith("image/")) {
-      alert("Please select an image file!");
-      return;
-    }
-
-    try {
-
-      const formData = new FormData();
-
-      formData.append("file", imageFile);
-      formData.append("upload_preset", "my-resume");
-
-      const result = await fetch(
-        "https://api.cloudinary.com/v1_1/ub2zzewy/image/upload",
-        {
-          method: "POST",
-          body: formData
-        }
-      );
-
-      const serverData = await result.json();
-
-      if (!serverData.secure_url) {
-        alert("Image upload failed!");
-        return;
-      }
-
-      const imageUrl = serverData.secure_url;
-
-      await editUserApi(
-        loggedInUser.id,
-        {
-          profileImage: imageUrl
-        }
-      );
-
-      const updatedUser = {
-        ...loggedInUser,
-        profileImage: imageUrl
-      };
-
-      localStorage.setItem(
-        "loggedInUser",
-        JSON.stringify(updatedUser)
-      );
-
-      setShowPhotoMenu(false);
-
-      alert("Profile picture updated successfully!");
-
-      window.location.reload();
-
-    } catch (error) {
-
-      console.error(
-        "Profile image upload failed:",
-        error
-      );
-
-      alert("Failed to upload profile picture!");
-    }
-  };
-
-  const handleRemoveProfileImage = async () => {
-
-    const confirmRemove = window.confirm(
-      "Are you sure you want to remove your profile picture?"
-    );
-
-    if (!confirmRemove) {
-      return;
-    }
-
-    try {
-
-      await editUserApi(
-        loggedInUser.id,
-        {
-          profileImage: ""
-        }
-      );
-
-      const updatedUser = {
-        ...loggedInUser,
-        profileImage: ""
-      };
-
-      localStorage.setItem(
-        "loggedInUser",
-        JSON.stringify(updatedUser)
-      );
-
-      setShowPhotoMenu(false);
-
-      alert("Profile picture removed successfully!");
-
-      window.location.reload();
-
-    } catch (error) {
-
-      console.error(
-        "Failed to remove profile picture:",
-        error
-      );
-
-      alert("Failed to remove profile picture!");
+      Swal.fire({
+        icon: "error",
+        title: "Update Failed",
+        text: "Failed to update your profile. Please try again.",
+        confirmButtonColor: "#dc3545"
+      });
     }
   };
 
@@ -343,14 +232,10 @@ function MyProfile() {
 
           <div className="vc-profile-header-user">
 
-            <FaBell />
-
             <div className="vc-profile-avatar-small">
-
               {profile.fullname
                 ?.charAt(0)
                 .toUpperCase() || "P"}
-
             </div>
 
             <strong>
@@ -370,72 +255,9 @@ function MyProfile() {
             <div className="vc-profile-photo">
 
               <div className="vc-profile-photo-placeholder">
-
-                {loggedInUser?.profileImage ? (
-
-                  <img
-                    src={loggedInUser.profileImage}
-                    alt="Profile"
-                  />
-
-                ) : (
-
-                  profile.fullname
-                    ?.charAt(0)
-                    .toUpperCase() || "P"
-
-                )}
-
-              </div>
-
-              <div className="vc-profile-photo-actions">
-
-                <button
-                  type="button"
-                  className="vc-profile-photo-button"
-                  title="Profile photo options"
-                  onClick={() =>
-                    setShowPhotoMenu(!showPhotoMenu)
-                  }
-                >
-                  <FaCamera />
-                </button>
-
-                {showPhotoMenu && (
-
-                  <div className="vc-profile-photo-menu">
-
-                    <label className="vc-photo-menu-item">
-
-                      Change Photo
-
-                      <input
-                        type="file"
-                        accept="image/*"
-                        onChange={(e) => {
-                          handleProfileImage(e);
-                          setShowPhotoMenu(false);
-                        }}
-                      />
-
-                    </label>
-
-                    {loggedInUser?.profileImage && (
-
-                      <button
-                        type="button"
-                        className="vc-photo-remove"
-                        onClick={handleRemoveProfileImage}
-                      >
-                        Remove Photo
-                      </button>
-
-                    )}
-
-                  </div>
-
-                )}
-
+                {profile.fullname
+                  ?.charAt(0)
+                  .toUpperCase() || "P"}
               </div>
 
             </div>
@@ -469,180 +291,130 @@ function MyProfile() {
 
         </section>
 
-        <div className="vc-profile-content-grid">
+        <section className="vc-profile-info-card vc-profile-personal-card">
 
-          <section className="vc-profile-info-card">
+          <div className="vc-profile-section-heading">
 
-            <div className="vc-profile-section-heading">
+            <div>
 
-              <div>
+              <h3>
+                Personal Information
+              </h3>
 
-                <h3>
-                  Personal Information
-                </h3>
-
-                <p>
-                  Your basic contact details
-                </p>
-
-              </div>
-
-              <FaUser />
+              <p>
+                Your basic contact details
+              </p>
 
             </div>
 
-            <div className="vc-profile-info-grid">
+            <FaUser />
 
-              <div className="vc-profile-info-item">
+          </div>
 
-                <span>Full Name</span>
+          <div className="vc-profile-info-grid">
 
-                {isEditing ? (
+            <div className="vc-profile-info-item">
+
+              <span>Full Name</span>
+
+              {isEditing ? (
+
+                <input
+                  type="text"
+                  name="fullname"
+                  value={profile.fullname}
+                  onChange={handleChange}
+                />
+
+              ) : (
+
+                <strong>
+                  {profile.fullname || "Not available"}
+                </strong>
+
+              )}
+
+            </div>
+
+            <div className="vc-profile-info-item">
+
+              <span>Email Address</span>
+
+              {isEditing ? (
+
+                <div className="vc-profile-input-with-icon">
+
+                  <FaEnvelope />
 
                   <input
-                    type="text"
-                    name="fullname"
-                    value={profile.fullname}
+                    type="email"
+                    name="email"
+                    value={profile.email}
                     onChange={handleChange}
                   />
 
-                ) : (
+                </div>
 
-                  <strong>
-                    {profile.fullname || "Not available"}
-                  </strong>
+              ) : (
 
-                )}
+                <strong className="vc-profile-value-with-icon">
 
-              </div>
+                  <FaEnvelope />
 
-              <div className="vc-profile-info-item">
+                  {profile.email || "Not available"}
 
-                <span>Email Address</span>
-
-                {isEditing ? (
-
-                  <div className="vc-profile-input-with-icon">
-
-                    <FaEnvelope />
-
-                    <input
-                      type="email"
-                      name="email"
-                      value={profile.email}
-                      onChange={handleChange}
-                    />
-
-                  </div>
-
-                ) : (
-
-                  <strong className="vc-profile-value-with-icon">
-
-                    <FaEnvelope />
-
-                    {profile.email || "Not available"}
-
-                  </strong>
-
-                )}
-
-              </div>
-
-              <div className="vc-profile-info-item">
-
-                <span>Phone Number</span>
-
-                {isEditing ? (
-
-                  <div className="vc-profile-input-with-icon">
-
-                    <FaPhone />
-
-                    <input
-                      type="text"
-                      name="phone"
-                      value={profile.phone}
-                      onChange={handleChange}
-                    />
-
-                  </div>
-
-                ) : (
-
-                  <strong className="vc-profile-value-with-icon">
-
-                    <FaPhone />
-
-                    {profile.phone || "Not available"}
-
-                  </strong>
-
-                )}
-
-              </div>
-
-              <div className="vc-profile-info-item">
-
-                <span>Account Type</span>
-
-                <strong>
-                  Pet Owner
                 </strong>
 
-              </div>
+              )}
 
             </div>
 
-          </section>
+            <div className="vc-profile-info-item">
 
-          <section className="vc-profile-info-card">
+              <span>Phone Number</span>
 
-            <div className="vc-profile-section-heading">
+              {isEditing ? (
 
-              <div>
+                <div className="vc-profile-input-with-icon">
 
-                <h3>
-                  Account Information
-                </h3>
+                  <FaPhone />
 
-                <p>
-                  Your VetConnect account details
-                </p>
+                  <input
+                    type="text"
+                    name="phone"
+                    value={profile.phone}
+                    onChange={handleChange}
+                  />
 
-              </div>
+                </div>
 
-              <FaUser />
+              ) : (
+
+                <strong className="vc-profile-value-with-icon">
+
+                  <FaPhone />
+
+                  {profile.phone || "Not available"}
+
+                </strong>
+
+              )}
 
             </div>
 
-            <div className="vc-profile-info-grid">
+            <div className="vc-profile-info-item">
 
-              <div className="vc-profile-info-item">
+              <span>Account Type</span>
 
-                <span>User ID</span>
-
-                <strong>
-                  {loggedInUser?.id || "Not available"}
-                </strong>
-
-              </div>
-
-              <div className="vc-profile-info-item">
-
-                <span>Account Role</span>
-
-                <strong>
-                  Pet Owner
-                </strong>
-
-              </div>
+              <strong>
+                Pet Owner
+              </strong>
 
             </div>
 
-          </section>
+          </div>
 
-        </div>
+        </section>
 
         <section className="vc-profile-info-card vc-profile-password-card">
 

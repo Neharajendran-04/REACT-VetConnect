@@ -5,6 +5,7 @@ import {
   FaCalendarAlt,
   FaUserMd,
   FaUsers,
+  FaEnvelope,
   FaSignOutAlt,
   FaPaw
 } from 'react-icons/fa'
@@ -82,11 +83,26 @@ function AdminNav() {
             <span>Users</span>
           </Link>
 
+          <Link
+            to="/admin/messages"
+            className={`admin-sidebar-link ${
+              location.pathname === '/admin/messages' ? 'active' : ''
+            }`}
+          >
+            <span className="admin-sidebar-icon">
+              <FaEnvelope />
+            </span>
+            <span>Messages</span>
+          </Link>
+
         </nav>
       </div>
 
       <div className="admin-sidebar-bottom">
-        <Link to="/login" className="admin-sidebar-link admin-sidebar-logout">
+        <Link
+          to="/login"
+          className="admin-sidebar-link admin-sidebar-logout"
+        >
           <span className="admin-sidebar-icon">
             <FaSignOutAlt />
           </span>

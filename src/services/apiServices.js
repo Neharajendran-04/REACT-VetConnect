@@ -80,6 +80,27 @@ export const getUsersApi = async () => {
 export const getAllPetsApi = async () => {
   return await axiosService('GET', '/pets')
 }
+// delete user api
+export const deleteUserApi = async (userId) => {
+  return await axiosService('DELETE', `/users/${userId}`)
+}
 
+// get appointments api by userid
+export const getAppointmentsApiByUserId = async (userId) => {
+  return await axiosService('GET', `/appointments?userId=${userId}`);
+};
 
+// edit pet details
+export const editPetApi = async (petId, editData) => {
+  return await axiosService("PATCH", `/pets/${petId}`, editData);
+};
 
+// save message api
+export const saveMessageApi = async (messageData) => {
+  return await axiosService("POST", "/messages", messageData);
+};
+
+// get message api
+export const getMessagesApi = async () => {
+  return await axiosService("GET", "/messages");
+};

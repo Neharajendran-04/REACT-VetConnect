@@ -192,9 +192,7 @@ function ManageDoctors() {
           </div>
 
           <div className="admin-doctors-header-right">
-            <button className="admin-doctors-notification">
-              <FaBell />
-            </button>
+          
 
             <div className="admin-doctors-admin-profile">
               <div className="admin-doctors-avatar">A</div>

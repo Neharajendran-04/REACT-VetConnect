@@ -8,6 +8,7 @@
   flex: 1;
   min-width: 0;
   padding: 30px;
+  box-sizing: border-box;
 }
 
 .admin-doctors-header {
@@ -83,8 +84,6 @@
   font-weight: 700;
 }
 
-/* Stats */
-
 .admin-doctors-stats {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -116,8 +115,6 @@
   color: #9ca3af;
   font-size: 13px;
 }
-
-/* Content */
 
 .admin-doctors-content {
   background: #ffffff;
@@ -167,8 +164,6 @@
   transform: translateY(-1px);
 }
 
-/* Toolbar */
-
 .admin-doctors-toolbar {
   display: flex;
   gap: 15px;
@@ -187,6 +182,7 @@
   border: 1px solid #d1d5db;
   border-radius: 8px;
   background: #ffffff;
+  box-sizing: border-box;
 }
 
 .admin-doctors-search:focus-within {
@@ -196,6 +192,7 @@
 
 .admin-doctors-search svg {
   color: #087f70;
+  flex-shrink: 0;
 }
 
 .admin-doctors-search input {
@@ -209,6 +206,7 @@
 
 .admin-doctors-toolbar select {
   min-width: 190px;
+  height: 42px;
   padding: 0 12px;
   border: 1px solid #d1d5db;
   border-radius: 8px;
@@ -222,8 +220,6 @@
   border-color: #087f70;
   box-shadow: 0 0 0 3px #dff1ed;
 }
-
-/* Table */
 
 .admin-doctors-table-wrapper {
   width: 100%;
@@ -288,8 +284,6 @@
   object-fit: cover;
 }
 
-/* Rating */
-
 .admin-doctors-rating {
   display: flex;
   align-items: center;
@@ -305,8 +299,6 @@
 .admin-doctors-rating small {
   color: #9ca3af;
 }
-
-/* Status */
 
 .admin-doctors-status {
   display: inline-block;
@@ -331,8 +323,6 @@
   background: #fee2e2;
   color: #dc2626;
 }
-
-/* Actions */
 
 .admin-doctors-actions {
   display: flex;
@@ -369,8 +359,6 @@
   color: #ffffff;
 }
 
-/* Empty */
-
 .admin-doctors-empty {
   text-align: center !important;
   padding: 40px !important;
@@ -382,8 +370,6 @@
   color: #6b7280;
   font-size: 13px;
 }
-
-/* Modal */
 
 .admin-doctors-modal-overlay {
   position: fixed;
@@ -484,8 +470,6 @@
   box-shadow: 0 0 0 3px #dff1ed;
 }
 
-/* Modal Buttons */
-
 .admin-doctors-modal-actions {
   display: flex;
   justify-content: flex-end;
@@ -526,15 +510,23 @@
   background: linear-gradient(135deg, #06695d, #05554c);
 }
 
-/* Responsive */
+/* Tablet */
 
 @media (max-width: 1100px) {
-  .admin-doctors-layout{
-    display: flex;
+  .admin-doctors-layout {
     flex-direction: column;
   }
+
+  .admin-doctors-layout > *:first-child {
+    width: 100%;
+    min-width: 100%;
+  }
+
   .admin-doctors-main {
+    width: 100%;
+    min-width: 0;
     padding: 25px;
+    box-sizing: border-box;
   }
 
   .admin-doctors-table {
@@ -542,11 +534,9 @@
   }
 }
 
+/* Mobile */
+
 @media (max-width: 800px) {
-  .admin-doctors-layout{
-    display: flex;
-    flex-direction: column;
-  }
   .admin-doctors-main {
     padding: 20px;
   }
@@ -570,18 +560,17 @@
 
   .admin-doctors-search {
     max-width: none;
+    width: 100%;
   }
 
   .admin-doctors-toolbar select {
-    height: 42px;
+    width: 100%;
   }
 }
 
+/* Small Mobile */
+
 @media (max-width: 600px) {
-  .admin-doctors-layout{
-    display: flex;
-    flex-direction: column;
-  }
   .admin-doctors-main {
     padding: 15px;
   }
@@ -617,5 +606,14 @@
   .admin-doctors-modal form,
   .admin-doctors-modal-header {
     padding: 18px;
+  }
+
+  .admin-doctors-modal-actions {
+    flex-direction: column-reverse;
+  }
+
+  .admin-doctors-cancel-button,
+  .admin-doctors-save-button {
+    width: 100%;
   }
 }

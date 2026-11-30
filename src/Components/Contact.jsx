@@ -1,5 +1,4 @@
-
-import React from "react";
+import React, { useState } from "react";
 import { Container, Form, Button } from "react-bootstrap";
 import {
   FaPaw,
@@ -7,9 +6,64 @@ import {
   FaPhoneAlt,
   FaArrowUp
 } from "react-icons/fa";
+import Swal from "sweetalert2";
 import "./Contact.css";
+import { saveMessageApi } from "../services/apiServices";
 
 function Contact() {
+  const [messageData, setMessageData] = useState({
+    name: "",
+    email: "",
+    message: ""
+  });
+
+  const [loading, setLoading] = useState(false);
+
+  const handleChange = (e) => {
+    setMessageData({
+      ...messageData,
+      [e.target.name]: e.target.value
+    });
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+
+    try {
+      await saveMessageApi({
+        ...messageData,
+        date: new Date().toISOString(),
+        status: "unread"
+      });
+
+     Swal.fire({
+  icon: "success",
+  title: "Message Sent!",
+  text: "Thank you for contacting VetConnect.",
+  confirmButtonText: "Okay",
+   confirmButtonColor: "#087f70"
+});
+
+      setMessageData({
+        name: "",
+        email: "",
+        message: ""
+      });
+    } catch (error) {
+      console.error("Failed to send message:", error);
+      Swal.fire({
+  icon: "error",
+  title: "Message Failed",
+  text: "Failed to send your message. Please try again.",
+   confirmButtonColor: "#dc3545"
+   
+});
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <section className="contact-section" id="contact">
       <Container>
@@ -31,17 +85,15 @@ function Contact() {
             </p>
 
             <div className="contact-links">
-              <a href="mailto:support@vetconnect.com">
+              <div className="contact-info-item">
                 <FaEnvelope />
-                support@vetconnect.com
-                <FaArrowUp className="contact-link-arrow" />
-              </a>
+                <span>support@vetconnect.com</span>
+              </div>
 
-              <a href="tel:+919876543210">
+              <div className="contact-info-item">
                 <FaPhoneAlt />
-                +91 98765 43210
-                <FaArrowUp className="contact-link-arrow" />
-              </a>
+                <span>+91 98765 43210</span>
+              </div>
             </div>
           </div>
 
@@ -66,13 +118,17 @@ function Contact() {
             <h3>Drop us a message.</h3>
           </div>
 
-          <Form>
+          <Form onSubmit={handleSubmit}>
             <div className="contact-form-row">
               <Form.Group>
                 <Form.Label>Your name</Form.Label>
                 <Form.Control
                   type="text"
+                  name="name"
                   placeholder="e.g. Alex Johnson"
+                  value={messageData.name}
+                  onChange={handleChange}
+                  required
                 />
               </Form.Group>
 
@@ -80,7 +136,11 @@ function Contact() {
                 <Form.Label>Email address</Form.Label>
                 <Form.Control
                   type="email"
+                  name="email"
                   placeholder="you@example.com"
+                  value={messageData.email}
+                  onChange={handleChange}
+                  required
                 />
               </Form.Group>
             </div>
@@ -90,12 +150,21 @@ function Contact() {
               <Form.Control
                 as="textarea"
                 rows={3}
+                name="message"
                 placeholder="Tell us what's on your mind..."
+                value={messageData.message}
+                onChange={handleChange}
+                required
               />
             </Form.Group>
 
-            <Button type="button" className="contact-send">
-              Send message <FaArrowUp />
+            <Button
+              type="submit"
+              className="contact-send"
+              disabled={loading}
+            >
+              {loading ? "Sending..." : "Send message"}
+              {!loading && <FaArrowUp />}
             </Button>
           </Form>
         </div>

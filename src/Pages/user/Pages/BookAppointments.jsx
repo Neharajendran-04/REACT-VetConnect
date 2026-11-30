@@ -1,13 +1,14 @@
 import React, { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { FaPaw, FaUserMd, FaCalendarAlt, FaBell, FaCalendarCheck, FaClock, FaMapMarkerAlt, FaStethoscope, FaChevronDown } from "react-icons/fa";
+import { Link, useParams } from "react-router-dom";
+import { FaPaw, FaUserMd, FaCalendarAlt, FaCalendarCheck, FaClock, FaMapMarkerAlt, FaStethoscope, FaChevronDown } from "react-icons/fa";
 import "./BookAppointments.css";
+import Swal from "sweetalert2";
 import DashboardSidebar from "../../../Components/DashboardSidebar";
 import { getAppointmentApi, getPetsApi, getVetsApi, saveAppointmentApi } from "../../../services/apiServices";
 
 
 function BookAppointments() {
-  const navigate = useNavigate()
+  const { vetId } = useParams();
   const [pets, setPets] = useState([])
   const [vets, setVets] = useState([])
   const [appointment, setAppointment] = useState({
@@ -34,13 +35,20 @@ function BookAppointments() {
 
   const fetchVetData = async () => {
     try {
-      const response = await getVetsApi()
+      const response = await getVetsApi();
       console.log(response.data);
-      setVets(response.data)
+      setVets(response.data);
+
+      if (vetId) {
+        setAppointment((prev) => ({
+          ...prev,
+          vetId
+        }));
+      }
     } catch (error) {
-      console.error('Failed to load data!')
+      console.error("Failed to load data!");
     }
-  }
+  };
 
   const saveAppointmentDetails = async (e) => {
 
@@ -52,7 +60,12 @@ function BookAppointments() {
       !appointment.appointmentTime ||
       !appointment.appointmentType
     ) {
-      alert("Please fill in all required appointment details!");
+      Swal.fire({
+        icon: "warning",
+        title: "Missing Details",
+        text: "Please fill in all required appointment details.",
+        confirmButtonColor: "#087f70"
+      });
       return;
     }
 
@@ -74,7 +87,7 @@ function BookAppointments() {
         return (
           item.appointmentDate === appointment.appointmentDate &&
           item.appointmentTime === appointment.appointmentTime &&
-          item.status === "Pending" &&
+          (item.status === "Pending" || item.status === "Confirmed")  &&
           (
             String(item.petId) === String(appointment.petId) ||
             String(item.vetId) === String(appointment.vetId)
@@ -82,17 +95,31 @@ function BookAppointments() {
         );
       });
       if (duplicateBooking) {
-        alert("This pet or veterinarian is already booked at this time!");
+        Swal.fire({
+          icon: "warning",
+          title: "Time Slot Unavailable",
+          text: "This pet or veterinarian is already booked at this time.",
+          confirmButtonColor: "#087f70"
+        });
         return;
       }
       const response = await saveAppointmentApi(appointmentData)
       if (response.status === 201) {
-        alert("Appointment booked successfully!");
-        navigate("/user/appointments");
+      Swal.fire({
+    icon: "success",
+    title: "Appointment Booked!",
+    text: "Your appointment has been booked successfully.",
+    confirmButtonColor: "#087f70"
+  });
       }
     } catch (error) {
       console.error("Failed to book appointment:", error);
-      alert("Failed to book appointment!");
+      Swal.fire({
+        icon: "error",
+        title: "Booking Failed",
+        text: "Failed to book your appointment. Please try again.",
+        confirmButtonColor: "#dc3545"
+      });
     }
   }
 
@@ -115,12 +142,12 @@ function BookAppointments() {
   const today = new Date().toISOString().split("T")[0];
 
   const selectedPet = pets.find(
-  pet => String(pet.id) === String(appointment.petId)
-);
+    pet => String(pet.id) === String(appointment.petId)
+  );
 
-const selectedVet = vets.find(
-  (vet) => String(vet.id) === String(appointment.vetId)
-);
+  const selectedVet = vets.find(
+    (vet) => String(vet.id) === String(appointment.vetId)
+  );
   return (
     <div className="vc-book-page">
       <DashboardSidebar />
@@ -136,20 +163,16 @@ const selectedVet = vets.find(
           </div>
 
           <div className="vc-book-header-right">
-            <button className="vc-book-notification">
-              <FaBell />
-              <span />
-            </button>
-
+          
             <div className="vc-book-user">
               <div className="vc-book-avatar">
-  {loggedInUser?.fullname?.charAt(0).toUpperCase() || "P"}
-</div>
+                {loggedInUser?.fullname?.charAt(0).toUpperCase() || "P"}
+              </div>
 
-<div>
-  <strong>{loggedInUser?.fullname || "Pet Parent"}</strong>
-  <span>Pet Owner</span>
-</div>
+              <div>
+                <strong>{loggedInUser?.fullname || "Pet Parent"}</strong>
+                <span>Pet Owner</span>
+              </div>
             </div>
           </div>
         </header>

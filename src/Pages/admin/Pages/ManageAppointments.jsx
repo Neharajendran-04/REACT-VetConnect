@@ -63,7 +63,7 @@ function ManageAppointments() {
         getAppointments(),
         getUsers(),
         getPets(),
-        getVets(),
+        getVets()
       ]);
 
       setLoading(false);
@@ -90,18 +90,14 @@ function ManageAppointments() {
 
   const getPetName = (petId) => {
     const pet = getPet(petId);
+
     return pet?.name || "Unknown Pet";
   };
 
   const getPetType = (petId) => {
     const pet = getPet(petId);
 
-    return (
-      pet?.type ||
-      pet?.breed ||
-      pet?.species ||
-      "Pet"
-    );
+    return pet?.breed || pet?.species || "Pet";
   };
 
   const getVetName = (vetId) => {
@@ -113,16 +109,16 @@ function ManageAppointments() {
   };
 
   const updateStatus = async (appointmentId, newStatus) => {
-  try {
-    await editAppointmentApi(appointmentId, {
-      status: newStatus
-    })
+    try {
+      await editAppointmentApi(appointmentId, {
+        status: newStatus
+      });
 
-   await getAppointments()
-  } catch (error) {
-    alert("Unable to update appointment")
-  }
-}
+      await getAppointments();
+    } catch (error) {
+      alert("Unable to update appointment");
+    }
+  };
 
   const filteredAppointments = appointments.filter((appointment) => {
     const searchText = search.toLowerCase();
@@ -159,26 +155,37 @@ function ManageAppointments() {
 
   return (
     <div className="manage-appointments">
+
       <AdminNav />
 
       <main className="appointments-main">
+
         <header className="appointments-header">
+
           <div>
             <h1>Manage Appointments</h1>
-            <p>Review and manage veterinary appointments.</p>
+            <p>
+              Review and manage veterinary appointments.
+            </p>
           </div>
 
-          <div className="admin-profile">
-            <div className="admin-avatar">A</div>
+          <div className="admin-doctors-admin-profile">
+
+            <div className="admin-doctors-avatar">
+              A
+            </div>
 
             <div>
               <strong>Administrator</strong>
               <span>Admin</span>
             </div>
+
           </div>
+
         </header>
 
         <section className="appointment-stats">
+
           <div className="appointment-stat-card">
             <span>Total Appointments</span>
             <h2>{totalAppointments}</h2>
@@ -198,22 +205,31 @@ function ManageAppointments() {
             <span>Completed</span>
             <h2>{completedAppointments}</h2>
           </div>
+
         </section>
 
         <section className="appointments-content">
+
           <div className="appointments-section-heading">
+
             <div>
               <h2>Appointment List</h2>
-              <p>View and update appointment details.</p>
+              <p>
+                View and update appointment details.
+              </p>
             </div>
+
           </div>
 
           <div className="appointments-filters">
+
             <input
               type="text"
               placeholder="Search owner, pet, or veterinarian..."
               value={search}
-              onChange={(event) => setSearch(event.target.value)}
+              onChange={(event) =>
+                setSearch(event.target.value)
+              }
             />
 
             <select
@@ -222,16 +238,34 @@ function ManageAppointments() {
                 setStatusFilter(event.target.value)
               }
             >
-              <option value="All">All Statuses</option>
-              <option value="Pending">Pending</option>
-              <option value="Confirmed">Confirmed</option>
-              <option value="Completed">Completed</option>
-              <option value="Cancelled">Cancelled</option>
+              <option value="All">
+                All Statuses
+              </option>
+
+              <option value="Pending">
+                Pending
+              </option>
+
+              <option value="Confirmed">
+                Confirmed
+              </option>
+
+              <option value="Completed">
+                Completed
+              </option>
+
+              <option value="Cancelled">
+                Cancelled
+              </option>
+
             </select>
+
           </div>
 
           <div className="appointments-table-wrapper">
+
             <table className="appointments-table">
+
               <thead>
                 <tr>
                   <th>Pet Owner</th>
@@ -245,42 +279,67 @@ function ManageAppointments() {
               </thead>
 
               <tbody>
+
                 {loading ? (
+
                   <tr>
-                    <td colSpan="7" className="appointments-empty">
+                    <td
+                      colSpan="7"
+                      className="appointments-empty"
+                    >
                       Loading appointments...
                     </td>
                   </tr>
+
                 ) : filteredAppointments.length === 0 ? (
+
                   <tr>
-                    <td colSpan="7" className="appointments-empty">
+                    <td
+                      colSpan="7"
+                      className="appointments-empty"
+                    >
                       No appointments found.
                     </td>
                   </tr>
+
                 ) : (
+
                   filteredAppointments.map((appointment) => (
+
                     <tr key={appointment.id}>
+
                       <td>
                         <strong>
-                          {getUserName(appointment.userId)}
+                          {getUserName(
+                            appointment.userId
+                          )}
                         </strong>
                       </td>
 
                       <td>
+
                         <strong>
-                          {getPetName(appointment.petId)}
+                          {getPetName(
+                            appointment.petId
+                          )}
                         </strong>
 
                         <span className="appointment-subtext">
-                          {getPetType(appointment.petId)}
+                          {getPetType(
+                            appointment.petId
+                          )}
                         </span>
+
                       </td>
 
                       <td>
-                        {getVetName(appointment.vetId)}
+                        {getVetName(
+                          appointment.vetId
+                        )}
                       </td>
 
                       <td>
+
                         <strong>
                           {appointment.appointmentDate}
                         </strong>
@@ -288,6 +347,7 @@ function ManageAppointments() {
                         <span className="appointment-subtext">
                           {appointment.appointmentTime}
                         </span>
+
                       </td>
 
                       <td>
@@ -295,73 +355,100 @@ function ManageAppointments() {
                       </td>
 
                       <td>
+
                         <span
                           className={`appointment-status ${appointment.status?.toLowerCase()}`}
                         >
                           {appointment.status}
                         </span>
+
                       </td>
 
                       <td>
-                        <div className="appointment-actions">
-                          {appointment.status === "Pending" && (
-                            <>
-                              <button
-                                className="confirm-btn"
-                                onClick={() =>
-                                  updateStatus(
-                                    appointment.id,
-                                    "Confirmed"
-                                  )
-                                }
-                              >
-                                Confirm
-                              </button>
 
-                              <button
-                                className="cancel-btn"
-                                onClick={() =>
-                                  updateStatus(
-                                    appointment.id,
-                                    "Cancelled"
-                                  )
-                                }
-                              >
-                                Cancel
-                              </button>
-                            </>
+                        <div className="appointment-actions">
+
+                          {appointment.status === "Pending" && (
+
+                            <select
+                              value={appointment.status}
+                              onChange={(event) =>
+                                updateStatus(
+                                  appointment.id,
+                                  event.target.value
+                                )
+                              }
+                              className="appointment-status-select"
+                            >
+                              <option value="Pending">
+                                Pending
+                              </option>
+
+                              <option value="Confirmed">
+                                Confirmed
+                              </option>
+
+                              <option value="Cancelled">
+                                Cancelled
+                              </option>
+
+                            </select>
+
                           )}
 
                           {appointment.status === "Confirmed" && (
-                            <button
-                              className="complete-btn"
-                              onClick={() =>
+
+                            <select
+                              value={appointment.status}
+                              onChange={(event) =>
                                 updateStatus(
                                   appointment.id,
-                                  "Completed"
+                                  event.target.value
                                 )
                               }
+                              className="appointment-status-select"
                             >
-                              Complete
-                            </button>
+                              <option value="Confirmed">
+                                Confirmed
+                              </option>
+
+                              <option value="Completed">
+                                Completed
+                              </option>
+
+                            </select>
+
                           )}
 
                           {(appointment.status === "Completed" ||
                             appointment.status === "Cancelled") && (
+
                             <span className="no-action">
                               No actions
                             </span>
+
                           )}
+
                         </div>
+
                       </td>
+
                     </tr>
+
                   ))
+
                 )}
+
               </tbody>
+
             </table>
+
           </div>
+
         </section>
+
       </main>
+
     </div>
   );
 }

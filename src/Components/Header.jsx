@@ -1,14 +1,15 @@
 
 import React from "react";
 import { Navbar, Nav, Container, Button } from "react-bootstrap";
-import { FaPaw, FaChevronDown } from "react-icons/fa";
+import { FaPaw} from "react-icons/fa";
 import "./Header.css";
+import { Link } from "react-router-dom";
 
 function Header() {
   return (
     <Navbar expand="lg" className="vet-navbar">
       <Container>
-        <Navbar.Brand href="/" className="vet-brand">
+        <Navbar.Brand as={Link} to="/"  className="vet-brand">
           <div className="vet-logo-icon">
             <FaPaw />
           </div>
