@@ -1,8 +1,26 @@
+
 import React from "react";
 import { Container, Row, Col, Button } from "react-bootstrap";
 import { FaPaw, FaArrowRight } from "react-icons/fa";
 import "./Hero.css";
 import { Link } from "react-router-dom";
+
+function HeroArtwork() {
+  return (
+    <div className="hero-artwork">
+      <div className="hero-circle hero-circle-dark"></div>
+      <div className="hero-circle hero-circle-light"></div>
+
+      <div className="hero-image-inner">
+        <img
+          src="/hero.png"
+          alt="Veterinarian holding a puppy"
+          className="hero-image"
+        />
+      </div>
+    </div>
+  );
+}
 
 function Hero() {
   return (
@@ -31,12 +49,16 @@ function Hero() {
               for your beloved pets, all in one place.
             </p>
 
+            <div className="hero-mobile-background">
+              <HeroArtwork />
+            </div>
+
             <div className="hero-buttons">
               <Button href="#doctors" className="primary-btn">
                 Find a Veterinarian <FaArrowRight />
               </Button>
-   
-              <Link to={'/register'} className="secondary-btn">
+
+              <Link to="/register" className="secondary-btn">
                 Get Started
               </Link>
             </div>
@@ -48,19 +70,8 @@ function Hero() {
             </div>
           </Col>
 
-          <Col lg={6} className="hero-image-wrapper">
-            <div className="hero-artwork">
-              <div className="hero-circle hero-circle-dark"></div>
-              <div className="hero-circle hero-circle-light"></div>
-
-              <div className="hero-image-inner">
-                <img
-                  src="/hero.png"
-                  alt="Veterinarian holding a puppy"
-                  className="hero-image"
-                />
-              </div>
-            </div>
+          <Col lg={6} className="hero-image-wrapper hero-desktop-image">
+            <HeroArtwork />
           </Col>
         </Row>
       </Container>

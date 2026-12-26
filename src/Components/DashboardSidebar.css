@@ -1,4 +1,3 @@
-/* Stack any page that contains the bar, so it sits on top */
 :has(> .vc-sidebar) {
   flex-direction: column;
 }
@@ -76,8 +75,6 @@
     font-size: 13px;
   }
 }
-
-/* Let page content use the full width under the navbar */
 :has(> .vc-sidebar) > main {
   width: 100%;
   max-width: none;

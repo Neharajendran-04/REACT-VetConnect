@@ -1,11 +1,11 @@
 
 .vet-navbar {
+  position: sticky !important;
+  top: 0;
+  z-index: 1000;
   background: #ffffff;
   padding: 16px 0;
   border-bottom: 1px solid #e8f0ee;
-  position: sticky;
-  top: 0;
-  z-index: 1000;
   transition: all 0.3s ease;
 }
 

@@ -1,330 +1,204 @@
-.vn-page {
-  --dark: #173f38;
-  --green: #087f70;
-  --mint: #63cdb5;
-  --bg: #f5faf8;
+
+.vc-vet-page {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
-  background: var(--bg);
-  color: var(--dark);
+  background: #f5faf8;
+  color: #173f38;
   font-family: "Manrope", sans-serif;
 }
 
-.vn-main {
-  flex: 1;
-  width: 100%;
-  margin: 0;
-  padding: 24px;
+.vc-vet-page * {
   box-sizing: border-box;
+}
+
+.vc-vet-main {
+  width: 100%;
+  padding: 24px;
   display: flex;
   flex-direction: column;
   gap: 20px;
 }
 
-.vn-main h1,
-.vn-main h2,
-.vn-main p {
-  margin: 0;
-  color: inherit;
-}
-
-.vn-main h1 {
-  font-size: 34px;
-  font-weight: 800;
-}
-
-.vn-main h2 {
-  font-size: 22px;
-  font-weight: 800;
-}
-
-.vn-top {
-  display: grid;
-  grid-template-columns: 2fr 1fr;
-  gap: 20px;
-}
-
-.vn-card,
-.vn-next {
-  border-radius: 24px;
-  padding: 24px;
-}
-
-.vn-card {
-  background: #fff;
-}
-
-.vn-next {
-  display: flex;
+.vc-vet-back-btn {
+  align-self: flex-start;
+  display: inline-flex;
   align-items: center;
-  gap: 24px;
-  background: var(--dark);
+  gap: 8px;
+  border: 0;
+  background: transparent;
+  color: #087f70;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.vc-vet-hero {
+  position: relative;
+  overflow: hidden;
+  padding: 32px;
+  border-radius: 24px;
+  background: #173f38;
   color: #fff;
 }
 
-.vn-next img {
-  width: 140px;
-  height: 140px;
-  flex-shrink: 0;
-  border-radius: 50%;
-  object-fit: cover;
+.vc-vet-hero h1 {
+  margin: 0;
+  font-size: 32px;
+  font-weight: 800;
+  color: #fff;
 }
 
-.vn-next div {
+.vc-vet-hero p {
+  margin: 6px 0 20px;
+  color: #c5d8d2;
+}
+
+.vc-vet-hero-paw {
+  position: absolute;
+  right: 40px;
+  bottom: -10px;
+  font-size: 150px;
+  color: #fff;
+  opacity: 0.1;
+  pointer-events: none;
+}
+
+.vc-vet-search-box {
+  position: relative;
+  z-index: 1;
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
+  gap: 12px;
+  max-width: 520px;
+  padding: 13px 20px;
+  border-radius: 28px;
+  background: #fff;
+  color: #087f70;
+}
+
+.vc-vet-search-box:focus-within {
+  outline: 3px solid #63cdb5;
+}
+
+.vc-vet-search-box input {
+  width: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #173f38;
+  font: inherit;
+}
+
+.vc-vet-chips {
+  display: flex;
+  flex-wrap: wrap;
   gap: 10px;
 }
 
-.vn-next h2 {
-  font-size: 30px;
-}
-
-.vn-btn {
-  display: inline-flex;
-  justify-content: center;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 20px;
+.vc-vet-chips button {
+  padding: 10px 18px;
+  border: 1px solid #dcebe6;
   border-radius: 22px;
+  background: #fff;
+  color: #173f38;
+  font: inherit;
   font-weight: 700;
-  text-decoration: none;
+  cursor: pointer;
 }
 
-.vn-btn-mint,
-.vn-btn-mint:hover {
-  background: var(--mint);
-  color: var(--dark);
-}
-
-.vn-btn-green,
-.vn-btn-green:hover {
-  background: var(--green);
+.vc-vet-chips button.active {
+  border-color: #087f70;
+  background: #087f70;
   color: #fff;
 }
 
-.vn-stats {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.vn-stats > div {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding-bottom: 10px;
-  border-bottom: 1px solid #e8f0ed;
-}
-
-.vn-stats strong {
-  font-size: 28px;
-}
-
-.vn-card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 16px;
-}
-
-.vn-card-header a {
-  color: var(--green);
-  font-weight: 700;
-}
-
-.vn-pets {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
-}
-
-.vn-pet {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  padding: 16px;
-  border-radius: 20px;
-  background: #e1f5ed;
-  color: var(--dark);
-  text-decoration: none;
-  text-align: center;
-}
-
-.vn-pet:nth-child(1) {
-  background: #e1f5ed;
-}
-
-.vn-pet:nth-child(3) {
-  background: #e1f5ed;
-}
-
-.vn-pet:hover {
-  color: var(--dark);
-}
-
-.vn-pet img {
-  width: 104px;
-  height: 104px;
-  border-radius: 50%;
-  object-fit: cover;
-}
-
-.vn-pet-add {
-  border: 2px dashed var(--green);
-}
-
-.vn-page a:focus-visible {
-  outline: 3px solid var(--green);
-  outline-offset: 3px;
-}
-
-.vn-visit {
-  display: flex;
-  gap: 20px;
-  align-items: center;
-  padding: 14px 0;
-  border-top: 1px solid #e8f0ed;
-}
-
-.vn-visit > strong {
-  width: 120px;
-  color: var(--green);
-}
-
-.vn-visit div {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.vn-shortcuts {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 20px;
-}
-
-.vn-shortcut {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  color: var(--dark);
-  text-decoration: none;
-}
-
-.vn-shortcut:hover {
-  background: #e1f5ed;
-  color: var(--dark);
-}
-
-.vn-footer {
-  text-align: center;
-  font-size: 12px;
+.vc-vet-count {
+  margin: 0;
   color: #5f756e;
 }
 
-@media (max-width: 1000px) {
-  .vn-top {
-    grid-template-columns: 1fr;
-  }
+.vc-vet-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 20px;
 }
 
-@media (max-width: 600px) {
-  .vn-main {
-    padding: 16px;
-  }
-
-  .vn-main h1 {
-    font-size: 26px;
-  }
-
-  .vn-next {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  .vn-pets,
-  .vn-shortcuts {
-    grid-template-columns: 1fr;
-  }
-}
-
-.vn-pets .vn-pet {
-  justify-content: flex-start;
-  gap: 0;
-  padding: 0;
+.vc-vet-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   overflow: hidden;
   background: #fff;
   border: 1px solid #dcebe6;
   border-radius: 24px;
+  text-align: center;
   transition: transform 0.2s, box-shadow 0.2s;
 }
 
-.vn-pets .vn-pet:hover {
+.vc-vet-card:hover {
   transform: translateY(-4px);
   box-shadow: 0 12px 28px rgba(23, 63, 56, 0.12);
 }
 
-.vn-pet-banner {
-  position: relative;
+.vc-vet-card-top {
   align-self: stretch;
-  height: 96px;
-  background: #173f38;
-  color: rgba(255, 255, 255, 0.18);
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-start;
+  height: 84px;
+  padding: 12px;
+  background: linear-gradient(120deg, #087f70, #2f9e8a);
 }
 
-.vn-pet:nth-child(2) .vn-pet-banner {
-  background: #087f70;
+.vc-vet-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: 20px;
+  background: #fff;
+  font-size: 13px;
+  font-weight: 800;
 }
 
-.vn-pet:nth-child(3) .vn-pet-banner {
-  background: #2f9e8a;
+.vc-vet-rating svg {
+  color: #d59a2f;
 }
 
-.vn-pet-banner svg {
-  position: absolute;
+.vc-vet-rating small {
+  color: #5f756e;
+  font-weight: 400;
 }
 
-.vn-pet-banner svg:first-child {
-  right: 14px;
-  top: 10px;
-  font-size: 62px;
-}
-
-.vn-pet-banner svg:last-child {
-  left: 24px;
-  top: 46px;
-  font-size: 32px;
-}
-
-.vn-pets .vn-pet img {
-  position: relative;
-  width: 128px;
-  height: 128px;
-  margin-top: -64px;
-  border: 6px solid #fff;
+.vc-vet-photo {
+  width: 112px;
+  height: 112px;
+  margin-top: -56px;
+  border: 5px solid #fff;
   border-radius: 50%;
   object-fit: cover;
+  background: #e1f5ed;
 }
 
-.vn-pet-body {
+.vc-vet-card-info {
+  flex: 1;
   align-self: stretch;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 10px;
-  padding: 8px 20px 22px;
+  padding: 8px 20px 20px;
 }
 
-.vn-pet-body strong {
-  font-size: 24px;
+.vc-vet-card-info h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+  color: #173f38;
 }
 
-.vn-pet-body span {
+.vc-vet-specialty {
   padding: 6px 14px;
   border-radius: 20px;
   background: #e1f5ed;
@@ -333,122 +207,95 @@
   font-weight: 700;
 }
 
-.vn-pet-body em {
+.vc-vet-facts p {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 4px 0;
+  color: #5f756e;
+  font-size: 14px;
+}
+
+.vc-vet-facts svg {
+  flex-shrink: 0;
+  color: #087f70;
+}
+
+.vc-vet-availability {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.vc-vet-availability.available {
+  color: #087f70;
+}
+
+.vc-vet-availability.fully-booked {
+  color: #c47a16;
+}
+
+.vc-vet-availability.unavailable {
+  color: #7b8983;
+}
+
+.vc-vet-book-btn {
   align-self: stretch;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
   padding: 12px;
   border-radius: 22px;
-  background: #f0f9f6;
-  color: #087f70;
-  font-style: normal;
+  background: #087f70;
+  color: #fff;
   font-weight: 800;
-}
-
-.vn-pets .vn-pet-add {
-  justify-content: center;
-  min-height: 160px;
-  border: 2px dashed #087f70;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .vn-pets .vn-pet {
-    transition: none;
-  }
-}
-
-.vn-card-header a {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
   text-decoration: none;
-  transition: color 0.3s ease, transform 0.3s ease;
+  cursor: pointer;
 }
 
-.vn-card-header a:hover {
-  color: #71a98c;
-  transform: translateX(4px);
+.vc-vet-book-btn:hover {
+  background: #06695d;
+  color: #fff;
 }
 
-.vn-main {
-  gap: 16px;
+.vc-vet-book-btn:disabled {
+  background: #dce5e1;
+  color: #7b8983;
+  cursor: not-allowed;
+  opacity: 1;
 }
 
-.vn-main h1 {
-  font-size: 28px;
+.vc-vet-empty {
+  padding: 48px 20px;
+  border-radius: 24px;
+  background: #fff;
+  color: #5f756e;
+  text-align: center;
 }
 
-.vn-card {
-  padding: 20px;
-}
-
-.vn-next {
-  padding: 20px 24px;
-}
-
-.vn-next img {
-  width: 116px;
-  height: 116px;
-}
-
-.vn-next h2 {
-  font-size: 26px;
-}
-
-.vn-stats {
-  gap: 8px;
-}
-
-.vn-stats > div {
-  padding-bottom: 6px;
-}
-
-.vn-stats strong {
-  font-size: 22px;
-}
-
-.vn-card-header {
-  margin-bottom: 12px;
-}
-
-.vn-pet-banner {
-  height: 68px;
-}
-
-.vn-pet-banner svg:first-child {
-  font-size: 46px;
-  top: 8px;
-}
-
-.vn-pet-banner svg:last-child {
-  font-size: 24px;
-  top: 30px;
-}
-
-.vn-pets .vn-pet img {
-  width: 100px;
-  height: 100px;
-  margin-top: -50px;
-  border-width: 5px;
-}
-
-.vn-pet-body {
-  gap: 8px;
-  padding: 6px 16px 16px;
-}
-
-.vn-pet-body strong {
-  font-size: 20px;
-}
-
-.vn-pet-body em {
-  padding: 9px;
+.vc-vet-footer {
+  padding: 16px 0;
+  color: #5f756e;
+  font-size: 12px;
+  text-align: center;
 }
 
 @media (max-width: 600px) {
-  .vn-main h1 {
+  .vc-vet-main {
+    padding: 12px;
+  }
+
+  .vc-vet-hero {
+    padding: 22px;
+  }
+
+  .vc-vet-hero h1 {
     font-size: 24px;
   }
 
-  .vn-next {
-    padding: 20px;
+  .vc-vet-hero-paw {
+    display: none;
   }
 }

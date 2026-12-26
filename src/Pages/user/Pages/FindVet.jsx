@@ -2,13 +2,8 @@
 import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
-  FaSearch,
-  FaMapMarkerAlt,
-  FaStar,
-  FaClock,
-  FaArrowRight,
-  FaArrowLeft,
-  FaPaw,
+  FaSearch, FaMapMarkerAlt, FaStar, FaClock, FaArrowRight,
+  FaArrowLeft, FaPaw,
 } from "react-icons/fa";
 
 import "./FindVet.css";
@@ -17,44 +12,41 @@ import { getVetsApi } from "../../../services/apiServices";
 
 function FindVeterinarian({ isDashboard = false }) {
   const navigate = useNavigate();
-
   const [veterinarians, setVeterinarians] = useState([]);
   const [search, setSearch] = useState("");
   const [specialty, setSpecialty] = useState("All");
 
-  const getVeterinarians = async () => {
-    try {
-      const response = await getVetsApi();
-      setVeterinarians(response.data);
-    } catch (error) {
-      console.error("Failed to fetch veterinarians:", error);
-    }
-  };
-
   useEffect(() => {
-    getVeterinarians();
+    getVetsApi()
+      .then((response) => {
+        setVeterinarians(Array.isArray(response.data) ? response.data : []);
+      })
+      .catch((error) =>
+        console.error("Failed to fetch veterinarians:", error)
+      );
   }, []);
 
-  // Convert old availability values into the new status
   const getAvailability = (availability) => {
+    const status = availability?.trim().toLowerCase();
+
     if (
-      availability === "Available Today" ||
-      availability === "Available Tomorrow"
+      status === "available" ||
+      status === "available today" ||
+      status === "available tomorrow"
     ) {
       return "Available";
     }
 
-    return availability;
-  };
+    if (status === "fully booked") {
+      return "Fully Booked";
+    }
 
-  const isBookable = (availability) =>
-    getAvailability(availability) === "Available";
+    return "Unavailable";
+  };
 
   const specialties = [
     "All",
-    ...new Set(
-      veterinarians.map((doctor) => doctor.specialty).filter(Boolean)
-    ),
+    ...new Set(veterinarians.map((doctor) => doctor.specialty).filter(Boolean)),
   ];
 
   const term = search.trim().toLowerCase();
@@ -73,11 +65,7 @@ function FindVeterinarian({ isDashboard = false }) {
 
       <main className="vc-vet-main">
         {!isDashboard && (
-          <button
-            type="button"
-            className="vc-vet-back-btn"
-            onClick={() => navigate(-1)}
-          >
+          <button type="button" className="vc-vet-back-btn" onClick={() => navigate(-1)}>
             <FaArrowLeft /> Back
           </button>
         )}
@@ -114,51 +102,44 @@ function FindVeterinarian({ isDashboard = false }) {
         </div>
 
         <p className="vc-vet-count">
-          {filtered.length}{" "}
-          {filtered.length === 1 ? "veterinarian" : "veterinarians"} found
+          {filtered.length} {filtered.length === 1 ? "veterinarian" : "veterinarians"} found
         </p>
 
         <div className="vc-vet-grid">
           {filtered.map((doctor) => {
             const availability = getAvailability(doctor.availability);
-            const canBook = isBookable(doctor.availability);
+            const canBook = availability === "Available";
 
             return (
               <article className="vc-vet-card" key={doctor.id}>
                 <div className="vc-vet-card-top">
                   <span className="vc-vet-rating">
-                    <FaStar /> {doctor.rating}{" "}
-                    <small>({doctor.reviews})</small>
+                    <FaStar /> {doctor.rating} <small>({doctor.reviews})</small>
                   </span>
                 </div>
 
-                <img
-                  className="vc-vet-photo"
-                  src={doctor.image}
-                  alt={doctor.name}
-                />
+                <img className="vc-vet-photo" src={doctor.image} alt={doctor.name} />
 
                 <div className="vc-vet-card-info">
                   <h2>{doctor.name}</h2>
-
-                  <span className="vc-vet-specialty">
-                    {doctor.specialty}
-                  </span>
+                  <span className="vc-vet-specialty">{doctor.specialty}</span>
 
                   <div className="vc-vet-facts">
-                    <p>
-                      <FaMapMarkerAlt /> {doctor.clinic}
-                    </p>
-                    <p>
-                      <FaClock /> {doctor.experience}
-                    </p>
+                    <p><FaMapMarkerAlt /> {doctor.clinic}</p>
+                    <p><FaClock /> {doctor.experience}</p>
                   </div>
 
-                  {availability && (
-                    <span className="vc-vet-availability">
-                      {availability}
-                    </span>
-                  )}
+                  <span
+                    className={`vc-vet-availability ${
+                      availability === "Available"
+                        ? "available"
+                        : availability === "Fully Booked"
+                        ? "fully-booked"
+                        : "unavailable"
+                    }`}
+                  >
+                    {availability}
+                  </span>
 
                   {isDashboard ? (
                     canBook ? (
@@ -171,8 +152,13 @@ function FindVeterinarian({ isDashboard = false }) {
                     ) : (
                       <button
                         type="button"
-                        className="vc-vet-book-btn vc-vet-book-disabled"
+                        className="vc-vet-book-btn"
                         disabled
+                        style={{
+                          background: "#dce5e1",
+                          color: "#7b8983",
+                          cursor: "not-allowed",
+                        }}
                       >
                         {availability === "Fully Booked"
                           ? "Fully Booked"
