@@ -44,13 +44,12 @@ function Header() {
           </Nav>
 
           <Nav className="vet-nav-actions">
-            <Nav.Link as={Link} to="/login" className="vet-login">
+            <Nav.Link href="/login" className="vet-login">
               Login
             </Nav.Link>
 
             <Button
-              as={Link}
-               to="/register"
+              href="/register"
               className="vet-register"
             >
               Get Started

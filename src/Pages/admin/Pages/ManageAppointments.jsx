@@ -1,4 +1,7 @@
 import { useEffect, useState } from "react";
+import { FaPaw, FaSearch } from "react-icons/fa";
+import Swal from "sweetalert2";
+
 import "./ManageAppointments.css";
 import AdminNav from "../Components/AdminNav";
 import {
@@ -9,6 +12,8 @@ import {
   editAppointmentApi
 } from "../../../services/apiServices";
 
+const STATUSES = ["Pending", "Confirmed", "Completed", "Cancelled"];
+
 function ManageAppointments() {
   const [appointments, setAppointments] = useState([]);
   const [users, setUsers] = useState([]);
@@ -18,437 +23,197 @@ function ManageAppointments() {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
   const [loading, setLoading] = useState(true);
+  const [busyId, setBusyId] = useState(null);
 
-  const getAppointments = async () => {
+  const load = async (request, save, label) => {
     try {
-      const response = await getAppointmentApi();
-      setAppointments(response.data);
+      const response = await request();
+      save(response.data);
     } catch (error) {
-      alert("Unable to load appointments");
-    }
-  };
-
-  const getUsers = async () => {
-    try {
-      const response = await getUsersApi();
-      setUsers(response.data);
-    } catch (error) {
-      alert("Unable to load users");
-    }
-  };
-
-  const getPets = async () => {
-    try {
-      const response = await getAllPetsApi();
-      setPets(response.data);
-    } catch (error) {
-      alert("Unable to load pets");
-    }
-  };
-
-  const getVets = async () => {
-    try {
-      const response = await getVetsApi();
-      setVets(response.data);
-    } catch (error) {
-      alert("Unable to load veterinarians");
+      console.error(`Unable to load ${label}:`, error);
+      Swal.fire({ icon: "error", title: `Unable to load ${label}` });
     }
   };
 
   useEffect(() => {
-    const loadData = async () => {
-      setLoading(true);
-
-      await Promise.all([
-        getAppointments(),
-        getUsers(),
-        getPets(),
-        getVets()
-      ]);
-
-      setLoading(false);
-    };
-
-    loadData();
+    Promise.all([
+      load(getAppointmentApi, setAppointments, "appointments"),
+      load(getUsersApi, setUsers, "users"),
+      load(getAllPetsApi, setPets, "pets"),
+      load(getVetsApi, setVets, "veterinarians")
+    ]).then(() => setLoading(false));
   }, []);
 
-  const getUserName = (userId) => {
-    const user = users.find(
-      (user) => String(user.id) === String(userId)
-    );
+  const findById = (list, id) =>
+    list.find((item) => String(item.id) === String(id));
 
-    return user?.fullname || "Unknown User";
-  };
-
-  const getPet = (petId) => {
-    const pet = pets.find(
-      (pet) => String(pet.id) === String(petId)
-    );
-
-    return pet;
-  };
-
-  const getPetName = (petId) => {
-    const pet = getPet(petId);
-
-    return pet?.name || "Unknown Pet";
-  };
-
-  const getPetType = (petId) => {
-    const pet = getPet(petId);
-
-    return pet?.breed || pet?.species || "Pet";
-  };
-
-  const getVetName = (vetId) => {
-    const vet = vets.find(
-      (vet) => String(vet.id) === String(vetId)
-    );
-
-    return vet?.name || "Unknown Veterinarian";
-  };
-
-  const updateStatus = async (appointmentId, newStatus) => {
-    try {
-      await editAppointmentApi(appointmentId, {
-        status: newStatus
+  const updateStatus = async (id, status) => {
+    if (status === "Cancelled") {
+      const result = await Swal.fire({
+        icon: "warning",
+        title: "Cancel this appointment?",
+        showCancelButton: true,
+        confirmButtonText: "Cancel appointment",
+        cancelButtonText: "Keep it",
+        confirmButtonColor: "#b53d4b"
       });
+      if (!result.isConfirmed) return;
+    }
 
-      await getAppointments();
+    setBusyId(id);
+    try {
+      await editAppointmentApi(id, { status });
+      await load(getAppointmentApi, setAppointments, "appointments");
     } catch (error) {
-      alert("Unable to update appointment");
+      Swal.fire({ icon: "error", title: "Unable to update appointment" });
+    } finally {
+      setBusyId(null);
     }
   };
 
-  const filteredAppointments = appointments.filter((appointment) => {
-    const searchText = search.toLowerCase();
+  const countBy = (status) =>
+    status === "All"
+      ? appointments.length
+      : appointments.filter((item) => item.status === status).length;
 
-    const owner = getUserName(appointment.userId).toLowerCase();
-    const pet = getPetName(appointment.petId).toLowerCase();
-    const vet = getVetName(appointment.vetId).toLowerCase();
+  const term = search.trim().toLowerCase();
 
-    const matchesSearch =
-      owner.includes(searchText) ||
-      pet.includes(searchText) ||
-      vet.includes(searchText);
+  // Pending requests first, then newest visit date
+  const filtered = appointments
+    .filter((item) => {
+      const matchesStatus =
+        statusFilter === "All" || item.status === statusFilter;
+      const matchesSearch = [
+        findById(users, item.userId)?.fullname,
+        findById(pets, item.petId)?.name,
+        findById(vets, item.vetId)?.name
+      ].some((value) => (value || "").toLowerCase().includes(term));
 
-    const matchesStatus =
-      statusFilter === "All" ||
-      appointment.status === statusFilter;
-
-    return matchesSearch && matchesStatus;
-  });
-
-  const totalAppointments = appointments.length;
-
-  const pendingAppointments = appointments.filter(
-    (appointment) => appointment.status === "Pending"
-  ).length;
-
-  const confirmedAppointments = appointments.filter(
-    (appointment) => appointment.status === "Confirmed"
-  ).length;
-
-  const completedAppointments = appointments.filter(
-    (appointment) => appointment.status === "Completed"
-  ).length;
+      return matchesStatus && matchesSearch;
+    })
+    .sort(
+      (a, b) =>
+        (b.status === "Pending") - (a.status === "Pending") ||
+        new Date(b.appointmentDate) - new Date(a.appointmentDate)
+    );
 
   return (
     <div className="manage-appointments">
-
       <AdminNav />
 
       <main className="appointments-main">
-
-        <header className="appointments-header">
-
-          <div>
-            <h1>Manage Appointments</h1>
-            <p>
-              Review and manage veterinary appointments.
-            </p>
-          </div>
-
-          <div className="admin-doctors-admin-profile">
-
-            <div className="admin-doctors-avatar">
-              A
-            </div>
-
-            <div>
-              <strong>Administrator</strong>
-              <span>Admin</span>
-            </div>
-
-          </div>
-
+        <header className="ma-hero">
+          <h1>Manage Appointments</h1>
+          <p>
+            {countBy("Pending")} waiting for your approval.
+          </p>
         </header>
 
-        <section className="appointment-stats">
-
-          <div className="appointment-stat-card">
-            <span>Total Appointments</span>
-            <h2>{totalAppointments}</h2>
-          </div>
-
-          <div className="appointment-stat-card">
-            <span>Pending</span>
-            <h2>{pendingAppointments}</h2>
-          </div>
-
-          <div className="appointment-stat-card">
-            <span>Confirmed</span>
-            <h2>{confirmedAppointments}</h2>
-          </div>
-
-          <div className="appointment-stat-card">
-            <span>Completed</span>
-            <h2>{completedAppointments}</h2>
-          </div>
-
+        <section className="ma-tabs">
+          {["All", ...STATUSES].map((status) => (
+            <button
+              type="button"
+              key={status}
+              className={`ma-tab ${status.toLowerCase()} ${statusFilter === status ? "active" : ""}`}
+              onClick={() => setStatusFilter(status)}
+            >
+              <strong>{countBy(status)}</strong>
+              {status}
+            </button>
+          ))}
         </section>
 
-        <section className="appointments-content">
-
-          <div className="appointments-section-heading">
-
-            <div>
-              <h2>Appointment List</h2>
-              <p>
-                View and update appointment details.
-              </p>
-            </div>
-
-          </div>
-
-          <div className="appointments-filters">
-
+        <section className="ma-card">
+          <div className="ma-search">
+            <FaSearch />
             <input
               type="text"
-              placeholder="Search owner, pet, or veterinarian..."
+              aria-label="Search appointments"
+              placeholder="Search owner, pet or veterinarian"
               value={search}
-              onChange={(event) =>
-                setSearch(event.target.value)
-              }
+              onChange={(e) => setSearch(e.target.value)}
             />
-
-            <select
-              value={statusFilter}
-              onChange={(event) =>
-                setStatusFilter(event.target.value)
-              }
-            >
-              <option value="All">
-                All Statuses
-              </option>
-
-              <option value="Pending">
-                Pending
-              </option>
-
-              <option value="Confirmed">
-                Confirmed
-              </option>
-
-              <option value="Completed">
-                Completed
-              </option>
-
-              <option value="Cancelled">
-                Cancelled
-              </option>
-
-            </select>
-
           </div>
 
-          <div className="appointments-table-wrapper">
-
-            <table className="appointments-table">
-
+          <div className="ma-table-wrapper">
+            <table className="ma-table">
               <thead>
                 <tr>
-                  <th>Pet Owner</th>
                   <th>Pet</th>
                   <th>Veterinarian</th>
-                  <th>Date & Time</th>
+                  <th>Date & time</th>
                   <th>Type</th>
                   <th>Status</th>
                   <th>Actions</th>
                 </tr>
               </thead>
-
               <tbody>
+                {!loading && filtered.map((item) => {
+                  const pet = findById(pets, item.petId);
+                  const busy = busyId === item.id;
 
-                {loading ? (
-
-                  <tr>
-                    <td
-                      colSpan="7"
-                      className="appointments-empty"
-                    >
-                      Loading appointments...
-                    </td>
-                  </tr>
-
-                ) : filteredAppointments.length === 0 ? (
-
-                  <tr>
-                    <td
-                      colSpan="7"
-                      className="appointments-empty"
-                    >
-                      No appointments found.
-                    </td>
-                  </tr>
-
-                ) : (
-
-                  filteredAppointments.map((appointment) => (
-
-                    <tr key={appointment.id}>
-
+                  return (
+                    <tr key={item.id}>
                       <td>
-                        <strong>
-                          {getUserName(
-                            appointment.userId
-                          )}
-                        </strong>
-                      </td>
-
-                      <td>
-
-                        <strong>
-                          {getPetName(
-                            appointment.petId
-                          )}
-                        </strong>
-
-                        <span className="appointment-subtext">
-                          {getPetType(
-                            appointment.petId
-                          )}
-                        </span>
-
-                      </td>
-
-                      <td>
-                        {getVetName(
-                          appointment.vetId
-                        )}
-                      </td>
-
-                      <td>
-
-                        <strong>
-                          {appointment.appointmentDate}
-                        </strong>
-
-                        <span className="appointment-subtext">
-                          {appointment.appointmentTime}
-                        </span>
-
-                      </td>
-
-                      <td>
-                        {appointment.appointmentType}
-                      </td>
-
-                      <td>
-
-                        <span
-                          className={`appointment-status ${appointment.status?.toLowerCase()}`}
-                        >
-                          {appointment.status}
-                        </span>
-
-                      </td>
-
-                      <td>
-
-                        <div className="appointment-actions">
-
-                          {appointment.status === "Pending" && (
-
-                            <select
-                              value={appointment.status}
-                              onChange={(event) =>
-                                updateStatus(
-                                  appointment.id,
-                                  event.target.value
-                                )
-                              }
-                              className="appointment-status-select"
-                            >
-                              <option value="Pending">
-                                Pending
-                              </option>
-
-                              <option value="Confirmed">
-                                Confirmed
-                              </option>
-
-                              <option value="Cancelled">
-                                Cancelled
-                              </option>
-
-                            </select>
-
-                          )}
-
-                          {appointment.status === "Confirmed" && (
-
-                            <select
-                              value={appointment.status}
-                              onChange={(event) =>
-                                updateStatus(
-                                  appointment.id,
-                                  event.target.value
-                                )
-                              }
-                              className="appointment-status-select"
-                            >
-                              <option value="Confirmed">
-                                Confirmed
-                              </option>
-
-                              <option value="Completed">
-                                Completed
-                              </option>
-
-                            </select>
-
-                          )}
-
-                          {(appointment.status === "Completed" ||
-                            appointment.status === "Cancelled") && (
-
-                            <span className="no-action">
-                              No actions
-                            </span>
-
-                          )}
-
+                        <div className="ma-pet">
+                          {pet?.image ? <img src={pet.image} alt="" /> : <FaPaw />}
+                          <div>
+                            <b>{pet?.name || "Unknown Pet"}</b>
+                            <small>
+                              {findById(users, item.userId)?.fullname || "Unknown User"}
+                            </small>
+                          </div>
                         </div>
-
                       </td>
-
+                      <td>{findById(vets, item.vetId)?.name || "Unknown Veterinarian"}</td>
+                      <td>
+                        {item.appointmentDate}
+                        <small>{item.appointmentTime}</small>
+                      </td>
+                      <td>{item.appointmentType}</td>
+                      <td>
+                        <span className={`ma-status ${item.status?.toLowerCase()}`}>
+                          {item.status}
+                        </span>
+                      </td>
+                      <td>
+                        <div className="ma-actions">
+                          {item.status === "Pending" && (
+                            <>
+                              <button disabled={busy} onClick={() => updateStatus(item.id, "Confirmed")}>
+                                Confirm
+                              </button>
+                              <button className="danger" disabled={busy} onClick={() => updateStatus(item.id, "Cancelled")}>
+                                Cancel
+                              </button>
+                            </>
+                          )}
+                          {item.status === "Confirmed" && (
+                            <button disabled={busy} onClick={() => updateStatus(item.id, "Completed")}>
+                              Mark completed
+                            </button>
+                          )}
+                          {(item.status === "Completed" || item.status === "Cancelled") && (
+                            <small>No actions</small>
+                          )}
+                        </div>
+                      </td>
                     </tr>
+                  );
+                })}
 
-                  ))
-
+                {(loading || filtered.length === 0) && (
+                  <tr>
+                    <td colSpan="6" className="ma-empty">
+                      {loading ? "Loading appointments..." : "No appointments found."}
+                    </td>
+                  </tr>
                 )}
-
               </tbody>
-
             </table>
-
           </div>
-
         </section>
-
       </main>
-
     </div>
   );
 }

@@ -1,186 +1,165 @@
 import React, { useState } from "react";
+import { Link } from "react-router-dom";
 import {
-  FaUser,
-  FaBell,
   FaEnvelope,
   FaPhone,
+  FaEdit,
+  FaPaw,
+  FaCalendarAlt,
+  FaUser,
   FaLock,
-  FaEdit
 } from "react-icons/fa";
+import Swal from "sweetalert2";
 
 import "./MyProfile.css";
 import DashboardSidebar from "../../../Components/DashboardSidebar";
-import Swal from "sweetalert2";
 import {
   editUserApi,
-  changePasswordApi
+  changePasswordApi,
 } from "../../../services/apiServices";
 
-function MyProfile() {
+const emptyPasswords = {
+  currentPassword: "",
+  newPassword: "",
+  confirmPassword: "",
+};
 
-  const loggedInUser = JSON.parse(
-    localStorage.getItem("loggedInUser") || "null"
+const profileFields = [
+  ["fullname", "Full name", "text"],
+  ["email", "Email address", "email"],
+  ["phone", "Phone number", "tel"],
+];
+
+const passwordFields = [
+  ["currentPassword", "Current password", "current-password"],
+  ["newPassword", "New password", "new-password"],
+  ["confirmPassword", "Confirm new password", "new-password"],
+];
+
+const notify = (icon, title, text) => {
+  return Swal.fire({
+    icon,
+    title,
+    text,
+    confirmButtonColor: "#087f70",
+  });
+};
+
+const getStoredUser = () => {
+  try {
+    return JSON.parse(
+      localStorage.getItem("loggedInUser") || "null"
+    );
+  } catch {
+    return null;
+  }
+};
+
+const getProfileValues = (user) => ({
+  fullname: user?.fullname || "",
+  email: user?.email || "",
+  phone: user?.phone || "",
+});
+
+function MyProfile() {
+  const [loggedInUser, setLoggedInUser] = useState(getStoredUser);
+
+  const [profile, setProfile] = useState(() =>
+    getProfileValues(getStoredUser())
   );
 
   const [isEditing, setIsEditing] = useState(false);
-
-  const [profile, setProfile] = useState({
-    fullname: loggedInUser?.fullname || "",
-    email: loggedInUser?.email || "",
-    phone: loggedInUser?.phone || ""
-  });
+  const [isSaving, setIsSaving] = useState(false);
 
   const [showPasswordForm, setShowPasswordForm] = useState(false);
+  const [passwordData, setPasswordData] = useState(emptyPasswords);
+  const [isChangingPassword, setIsChangingPassword] = useState(false);
 
-  const [passwordData, setPasswordData] = useState({
-    currentPassword: "",
-    newPassword: "",
-    confirmPassword: ""
-  });
+  const shown = getProfileValues(loggedInUser);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
 
-    setProfile({
-      ...profile,
-      [name]: value
-    });
-  };
-
-  const handleEdit = () => {
-    setIsEditing(true);
-  };
-
-  const handleCancel = () => {
-    setProfile({
-      fullname: loggedInUser?.fullname || "",
-      email: loggedInUser?.email || "",
-      phone: loggedInUser?.phone || ""
-    });
-
-    setIsEditing(false);
-  };
-
-  const handleSave = async () => {
-
-    if (
-      !profile.fullname.trim() ||
-      !profile.email.trim() ||
-      !profile.phone.trim()
-    ) {
-      Swal.fire({
-        icon: "warning",
-        title: "Missing Information",
-        text: "Please fill in all profile details."
-      });
-      return;
-    }
-
-    try {
-
-      const editData = {
-        fullname: profile.fullname,
-        email: profile.email,
-        phone: profile.phone
-      };
-
-      const response = await editUserApi(
-        loggedInUser.id,
-        editData
-      );
-
-      if (response.status === 200) {
-
-        const updatedUser = {
-          ...loggedInUser,
-          fullname: profile.fullname,
-          email: profile.email,
-          phone: profile.phone
-        };
-
-        localStorage.setItem(
-          "loggedInUser",
-          JSON.stringify(updatedUser)
-        );
-
-        Swal.fire({
-          icon: "success",
-          title: "Profile Updated!",
-          text: "Your profile has been updated successfully.",
-          confirmButtonColor: "#087f70"
-        });
-
-        setIsEditing(false);
-
-      }
-
-    } catch (error) {
-
-
-      Swal.fire({
-        icon: "error",
-        title: "Update Failed",
-        text: "Failed to update your profile. Please try again.",
-        confirmButtonColor: "#dc3545"
-      });
-    }
+    setProfile((previous) => ({
+      ...previous,
+      [name]: value,
+    }));
   };
 
   const handlePasswordChange = (e) => {
     const { name, value } = e.target;
 
-    setPasswordData({
-      ...passwordData,
-      [name]: value
-    });
+    setPasswordData((previous) => ({
+      ...previous,
+      [name]: value,
+    }));
   };
 
-  const handlePasswordSave = async () => {
+  const handleEdit = () => {
+    setProfile(getProfileValues(loggedInUser));
+    setIsEditing(true);
+  };
 
-    if (
-      !passwordData.currentPassword ||
-      !passwordData.newPassword ||
-      !passwordData.confirmPassword
-    ) {
-      alert("Please fill in all password fields!");
+  const handleCancel = () => {
+    setProfile(getProfileValues(loggedInUser));
+    setIsEditing(false);
+  };
+
+  const togglePasswordForm = () => {
+    if (isChangingPassword) return;
+
+    setPasswordData(emptyPasswords);
+    setShowPasswordForm((previous) => !previous);
+  };
+
+  const handleSave = async (e) => {
+    e.preventDefault();
+
+    if (!loggedInUser?.id) {
+      notify(
+        "error",
+        "Not Logged In",
+        "Please log in to update your profile."
+      );
       return;
     }
 
-    if (
-      passwordData.currentPassword !==
-      loggedInUser.password
-    ) {
-      alert("Current password is incorrect!");
+    const updatedProfile = {
+      fullname: profile.fullname.trim(),
+      email: profile.email.trim(),
+      phone: profile.phone.trim(),
+    };
+
+    if (Object.values(updatedProfile).some((value) => !value)) {
+      notify(
+        "warning",
+        "Missing Information",
+        "Please fill in all profile details."
+      );
       return;
     }
 
-    if (
-      passwordData.newPassword !==
-      passwordData.confirmPassword
-    ) {
-      alert("New passwords do not match!");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(updatedProfile.email)) {
+      notify(
+        "warning",
+        "Invalid Email",
+        "Please enter a valid email address."
+      );
       return;
     }
 
-    if (passwordData.newPassword.length < 6) {
-      alert("New password must be at least 6 characters!");
-      return;
-    }
+    setIsSaving(true);
 
     try {
-
-      const response = await changePasswordApi(
+      const response = await editUserApi(
         loggedInUser.id,
-        {
-          password: passwordData.newPassword
-        }
+        updatedProfile
       );
 
-      if (response.status === 200) {
-
+      if (response.status >= 200 && response.status < 300) {
         const updatedUser = {
           ...loggedInUser,
-          password: passwordData.newPassword
+          ...updatedProfile,
         };
 
         localStorage.setItem(
@@ -188,374 +167,315 @@ function MyProfile() {
           JSON.stringify(updatedUser)
         );
 
-        alert("Password changed successfully!");
+        setLoggedInUser(updatedUser);
+        setProfile(updatedProfile);
+        setIsEditing(false);
 
-        setPasswordData({
-          currentPassword: "",
-          newPassword: "",
-          confirmPassword: ""
-        });
-
-        setShowPasswordForm(false);
+        notify(
+          "success",
+          "Profile Updated!",
+          "Your profile has been updated successfully."
+        );
+      } else {
+        throw new Error("Profile update failed");
       }
-
     } catch (error) {
+      console.error("Profile update failed:", error);
 
-      Swal.fire({
-        icon: "error",
-        title: "Update Failed",
-        text: "Failed to update your profile. Please try again.",
-        confirmButtonColor: "#dc3545"
-      });
+      notify(
+        "error",
+        "Update Failed",
+        "Failed to update your profile. Please try again."
+      );
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handlePasswordSave = async (e) => {
+    e.preventDefault();
+
+    if (!loggedInUser?.id) {
+      notify(
+        "error",
+        "Not Logged In",
+        "Please log in to change your password."
+      );
+      return;
+    }
+
+    const {
+      currentPassword,
+      newPassword,
+      confirmPassword,
+    } = passwordData;
+
+    let problem = "";
+
+    if (!currentPassword || !newPassword || !confirmPassword) {
+      problem = "Please fill in all password fields.";
+    } else if (newPassword !== confirmPassword) {
+      problem = "New passwords do not match.";
+    } else if (newPassword.length < 6) {
+      problem = "New password must be at least 6 characters.";
+    } else if (currentPassword === newPassword) {
+      problem = "Your new password must be different.";
+    }
+
+    if (problem) {
+      notify("warning", "Check Your Password", problem);
+      return;
+    }
+
+    setIsChangingPassword(true);
+
+    try {
+      const response = await changePasswordApi(
+        loggedInUser.id,
+        {
+          currentPassword,
+          password: newPassword,
+        }
+      );
+
+      if (response.status >= 200 && response.status < 300) {
+        // Do not store passwords in localStorage.
+        const updatedUser = { ...loggedInUser };
+        delete updatedUser.password;
+
+        localStorage.setItem(
+          "loggedInUser",
+          JSON.stringify(updatedUser)
+        );
+
+        setLoggedInUser(updatedUser);
+        setPasswordData(emptyPasswords);
+        setShowPasswordForm(false);
+
+        notify(
+          "success",
+          "Password Changed",
+          "Your password has been updated successfully."
+        );
+      } else {
+        throw new Error("Password update failed");
+      }
+    } catch (error) {
+      console.error("Password update failed:", error);
+
+      notify(
+        "error",
+        "Update Failed",
+        "Unable to change your password. Please check your current password."
+      );
+    } finally {
+      setIsChangingPassword(false);
     }
   };
 
   return (
     <div className="vc-profile-layout">
-
       <DashboardSidebar />
 
       <main className="vc-profile-main">
 
-        <header className="vc-profile-header">
-
-          <div>
-            <span>Pet Parent Portal</span>
-
-            <h1>My Profile</h1>
-
-            <p>
-              Manage your personal information
-              and account settings.
-            </p>
+        {/* PROFILE CARD */}
+        <aside className="vc-profile-tag">
+          <div className="vc-profile-avatar">
+            {shown.fullname.trim().charAt(0).toUpperCase() || "P"}
           </div>
-
-          <div className="vc-profile-header-user">
-
-            <div className="vc-profile-avatar-small">
-              {profile.fullname
-                ?.charAt(0)
-                .toUpperCase() || "P"}
-            </div>
-
-            <strong>
-              {profile.fullname || "Pet Parent"}
-            </strong>
-
-          </div>
-
-        </header>
-
-        <section className="vc-profile-card">
-
-          <div className="vc-profile-cover"></div>
 
           <div className="vc-profile-identity">
+            <h1>{shown.fullname || "Pet Parent"}</h1>
 
-            <div className="vc-profile-photo">
+            <p>Pet owner · Active account</p>
+          </div>
 
-              <div className="vc-profile-photo-placeholder">
-                {profile.fullname
-                  ?.charAt(0)
-                  .toUpperCase() || "P"}
+          <div className="vc-profile-contact">
+            <span>
+              <FaEnvelope />
+              {shown.email || "Not available"}
+            </span>
+
+            <span>
+              <FaPhone />
+              {shown.phone || "Not available"}
+            </span>
+          </div>
+
+          <button
+            type="button"
+            className="vc-profile-tag-button"
+            onClick={handleEdit}
+            disabled={isSaving}
+          >
+            <FaEdit />
+            Edit Profile
+          </button>
+        </aside>
+
+        {/* RIGHT CONTENT */}
+        <div className="vc-profile-content">
+
+          {/* QUICK LINKS */}
+          <div className="vc-profile-links">
+            <Link
+              to="/user/pets"
+              className="vc-profile-link"
+            >
+              <div className="vc-profile-link-icon">
+                <FaPaw />
               </div>
 
-            </div>
+              <div className="vc-profile-link-text">
+                <strong>My Pets</strong>
+                <span>View and manage your pets</span>
+              </div>
+            </Link>
 
-            <div className="vc-profile-identity-info">
-
-              <h2>
-                {profile.fullname || "Pet Parent"}
-              </h2>
-
-              <p>
-                Pet Parent · VetConnect Member
-              </p>
-
-              <span className="vc-profile-status">
-                ● Active Account
-              </span>
-
-            </div>
-
-            <button
-              type="button"
-              className="vc-profile-edit-button"
-              onClick={handleEdit}
+            <Link
+              to="/user/appointments"
+              className="vc-profile-link vc-profile-link-warm"
             >
-              <FaEdit />
-              Edit Profile
-            </button>
+              <div className="vc-profile-link-icon">
+                <FaCalendarAlt />
+              </div>
 
+              <div className="vc-profile-link-text">
+                <strong>Appointments</strong>
+                <span>Check your upcoming visits</span>
+              </div>
+            </Link>
           </div>
 
-        </section>
-
-        <section className="vc-profile-info-card vc-profile-personal-card">
-
-          <div className="vc-profile-section-heading">
-
-            <div>
-
-              <h3>
-                Personal Information
-              </h3>
-
-              <p>
-                Your basic contact details
-              </p>
-
+          {/* PERSONAL INFORMATION */}
+          <section className="vc-profile-panel">
+            <div className="vc-profile-section-heading">
+              <FaUser />
+              <h2>Personal Information</h2>
             </div>
 
-            <FaUser />
+            {isEditing ? (
+              <form onSubmit={handleSave} noValidate>
+                <div className="vc-profile-fields">
+                  {profileFields.map(([name, label, type]) => (
+                    <label key={name}>
+                      {label}
 
-          </div>
-
-          <div className="vc-profile-info-grid">
-
-            <div className="vc-profile-info-item">
-
-              <span>Full Name</span>
-
-              {isEditing ? (
-
-                <input
-                  type="text"
-                  name="fullname"
-                  value={profile.fullname}
-                  onChange={handleChange}
-                />
-
-              ) : (
-
-                <strong>
-                  {profile.fullname || "Not available"}
-                </strong>
-
-              )}
-
-            </div>
-
-            <div className="vc-profile-info-item">
-
-              <span>Email Address</span>
-
-              {isEditing ? (
-
-                <div className="vc-profile-input-with-icon">
-
-                  <FaEnvelope />
-
-                  <input
-                    type="email"
-                    name="email"
-                    value={profile.email}
-                    onChange={handleChange}
-                  />
-
+                      <input
+                        type={type}
+                        name={name}
+                        value={profile[name]}
+                        onChange={handleChange}
+                        disabled={isSaving}
+                        autoComplete={
+                          name === "fullname"
+                            ? "name"
+                            : name === "email"
+                            ? "email"
+                            : "tel"
+                        }
+                      />
+                    </label>
+                  ))}
                 </div>
 
-              ) : (
+                <div className="vc-profile-actions">
+                  <button
+                    type="button"
+                    className="vc-profile-button-outline"
+                    onClick={handleCancel}
+                    disabled={isSaving}
+                  >
+                    Cancel
+                  </button>
 
-                <strong className="vc-profile-value-with-icon">
+                  <button
+                    type="submit"
+                    className="vc-profile-button"
+                    disabled={isSaving}
+                  >
+                    {isSaving ? "Saving..." : "Save Changes"}
+                  </button>
+                </div>
+              </form>
+            ) : (
+              <dl className="vc-profile-fields">
+                {profileFields.map(([name, label]) => (
+                  <div key={name}>
+                    <dt>{label}</dt>
 
-                  <FaEnvelope />
+                    <dd>
+                      {shown[name] || "Not available"}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+          </section>
 
-                  {profile.email || "Not available"}
-
-                </strong>
-
-              )}
-
-            </div>
-
-            <div className="vc-profile-info-item">
-
-              <span>Phone Number</span>
-
-              {isEditing ? (
-
-                <div className="vc-profile-input-with-icon">
-
-                  <FaPhone />
-
-                  <input
-                    type="text"
-                    name="phone"
-                    value={profile.phone}
-                    onChange={handleChange}
-                  />
-
+          {/* PASSWORD AND SECURITY */}
+          <section className="vc-profile-panel">
+            <div className="vc-profile-row">
+              <div className="vc-profile-security-heading">
+                <div className="vc-profile-section-heading">
+                  <FaLock />
+                  <h2>Password and Security</h2>
                 </div>
 
-              ) : (
-
-                <strong className="vc-profile-value-with-icon">
-
-                  <FaPhone />
-
-                  {profile.phone || "Not available"}
-
-                </strong>
-
-              )}
-
-            </div>
-
-            <div className="vc-profile-info-item">
-
-              <span>Account Type</span>
-
-              <strong>
-                Pet Owner
-              </strong>
-
-            </div>
-
-          </div>
-
-        </section>
-
-        <section className="vc-profile-info-card vc-profile-password-card">
-
-          <div className="vc-profile-section-heading">
-
-            <div>
-
-              <h3>
-                Account Security
-              </h3>
-
-              <p>
-                Manage your password and security
-              </p>
-
-            </div>
-
-            <FaLock />
-
-          </div>
-
-          <div className="vc-profile-password-row">
-
-            <div>
-
-              <strong>
-                Password
-              </strong>
-
-              <p>
-                ••••••••••••
-              </p>
-
-            </div>
-
-            <button
-              type="button"
-              className="vc-profile-change-password"
-              onClick={() =>
-                setShowPasswordForm(!showPasswordForm)
-              }
-            >
-              {showPasswordForm
-                ? "Cancel"
-                : "Change Password"}
-            </button>
-
-          </div>
-
-          {showPasswordForm && (
-
-            <div className="vc-password-form">
-
-              <div className="vc-password-field">
-
-                <label>
-                  Current Password
-                </label>
-
-                <input
-                  type="password"
-                  name="currentPassword"
-                  value={passwordData.currentPassword}
-                  onChange={handlePasswordChange}
-                  placeholder="Enter current password"
-                />
-
-              </div>
-
-              <div className="vc-password-field">
-
-                <label>
-                  New Password
-                </label>
-
-                <input
-                  type="password"
-                  name="newPassword"
-                  value={passwordData.newPassword}
-                  onChange={handlePasswordChange}
-                  placeholder="Enter new password"
-                />
-
-              </div>
-
-              <div className="vc-password-field">
-
-                <label>
-                  Confirm New Password
-                </label>
-
-                <input
-                  type="password"
-                  name="confirmPassword"
-                  value={passwordData.confirmPassword}
-                  onChange={handlePasswordChange}
-                  placeholder="Confirm new password"
-                />
-
+                <p>Keep your account safe and secure</p>
               </div>
 
               <button
                 type="button"
-                className="vc-profile-save-password"
-                onClick={handlePasswordSave}
+                className="vc-profile-button-outline"
+                onClick={togglePasswordForm}
+                disabled={isChangingPassword}
               >
-                Update Password
+                {showPasswordForm
+                  ? "Cancel"
+                  : "Change Password"}
               </button>
-
             </div>
 
-          )}
+            {showPasswordForm && (
+              <form onSubmit={handlePasswordSave}>
+                <div className="vc-profile-fields">
+                  {passwordFields.map(
+                    ([name, label, autoComplete]) => (
+                      <label key={name}>
+                        {label}
 
-        </section>
+                        <input
+                          type="password"
+                          name={name}
+                          autoComplete={autoComplete}
+                          value={passwordData[name]}
+                          onChange={handlePasswordChange}
+                          disabled={isChangingPassword}
+                          required
+                        />
+                      </label>
+                    )
+                  )}
+                </div>
 
-        {isEditing && (
-
-          <div className="vc-profile-bottom-actions">
-
-            <button
-              type="button"
-              className="vc-profile-cancel"
-              onClick={handleCancel}
-            >
-              Cancel
-            </button>
-
-            <button
-              type="button"
-              className="vc-profile-save"
-              onClick={handleSave}
-            >
-              Save Changes
-            </button>
-
-          </div>
-
-        )}
-
+                <div className="vc-profile-actions">
+                  <button
+                    type="submit"
+                    className="vc-profile-button"
+                    disabled={isChangingPassword}
+                  >
+                    {isChangingPassword
+                      ? "Updating..."
+                      : "Update Password"}
+                  </button>
+                </div>
+              </form>
+            )}
+          </section>
+        </div>
       </main>
-
     </div>
   );
 }

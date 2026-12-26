@@ -1,12 +1,9 @@
-
-
 .about-section {
   background: #0d403d;
   padding: 60px 0;
   color: white;
   overflow: hidden;
 }
-
 
 .about-content {
   padding: 40px 55px 40px 20px;
@@ -18,10 +15,8 @@
   display: inline-block;
   padding: 8px 18px;
   margin-bottom: 22px;
-
   background: #d9f3e8;
   color: #26745b;
-
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 2px;
@@ -54,7 +49,6 @@
   position: relative;
   padding-left: 34px;
   margin-bottom: 16px;
-
   color: #ffffff;
   font-size: 16px;
   font-weight: 500;
@@ -65,24 +59,17 @@
   position: absolute;
   left: 0;
   top: 0;
-
   width: 23px;
   height: 23px;
-
   display: flex;
   align-items: center;
   justify-content: center;
-
   background: #d9f3e8;
   color: #26745b;
   border-radius: 50%;
   font-size: 13px;
   font-weight: bold;
 }
-
-/* =========================
-   RIGHT VISUAL
-========================= */
 
 .about-visual {
   position: relative;
@@ -92,46 +79,31 @@
   overflow: visible;
 }
 
-/* =========================
-   STATISTICS GRID
-========================= */
-
 .about-stats {
   position: relative;
   width: 100%;
   max-width: 450px;
   margin: 0 auto;
-
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 18px;
-
   z-index: 2;
 }
-
-/* =========================
-   STAT CARDS
-========================= */
 
 .stat-card {
   min-width: 0;
   min-height: 220px;
   padding: 22px;
-
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   justify-content: center;
-
   box-sizing: border-box;
-
   background: rgba(255, 255, 255, 0.07);
   border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 20px;
-
   color: #ffffff;
   backdrop-filter: blur(5px);
-
   transition:
     transform 0.3s ease,
     box-shadow 0.3s ease;
@@ -142,8 +114,6 @@
   box-shadow: 0 12px 25px rgba(0, 0, 0, 0.15);
 }
 
-/* CARD IMAGE */
-
 .stat-icon {
   font-size: 35px;
   color: #087f70;
@@ -153,8 +123,6 @@
   box-sizing: content-box;
   margin-bottom: 14px;
 }
-
-/* STAT NUMBER */
 
 .stat-card h3 {
   font-size: 30px;
@@ -167,20 +135,19 @@
   color: #ff725e;
 }
 
-/* CARD LABEL */
-
 .stat-card p {
   color: rgba(255, 255, 255, 0.7);
   font-size: 12px;
   line-height: 1.4;
   margin: 8px 0 0;
 }
+
 .stat-highlight {
   background: #ffc653;
   color: #103f3b;
   border-color: transparent;
   border-radius: 20px;
-   transform: scale(1.08);
+  transform: scale(1.08);
   z-index: 2;
   margin-bottom: 10px;
   margin-left: 10px;
@@ -211,7 +178,6 @@
     max-width: 450px;
   }
 }
-
 
 @media (max-width: 576px) {
   .about-section {
@@ -245,7 +211,6 @@
     font-size: 11px;
   }
 }
-
 
 @media (prefers-reduced-motion: reduce) {
   .about-section * {

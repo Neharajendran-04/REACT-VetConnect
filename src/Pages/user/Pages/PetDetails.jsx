@@ -144,17 +144,6 @@ function PetDetails() {
             </p>
           </div>
 
-          <div className="vc-detail-header-user">
-            
-
-            <div className="vc-detail-avatar">
-              {loggedInUser?.fullname?.charAt(0).toUpperCase() || "P"}
-            </div>
-
-            <strong>
-              {loggedInUser?.fullname || "Pet Parent"}
-            </strong>
-          </div>
         </header>
 
         <Link

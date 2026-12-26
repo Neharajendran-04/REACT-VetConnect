@@ -1,13 +1,5 @@
 import React from "react";
 import "./DashboardSidebar.css";
-import {
-  FaPaw,
-  FaHome,
-  FaUserMd,
-  FaCalendarAlt,
-  FaUser,
-  FaSignOutAlt
-} from "react-icons/fa";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import Swal from "sweetalert2";
 
@@ -23,7 +15,7 @@ function DashboardSidebar() {
       confirmButtonText: "Logout",
       cancelButtonText: "Cancel",
       confirmButtonColor: "#dc3545",
-      cancelButtonColor: "#087f70"
+      cancelButtonColor: "#087f70",
     }).then((result) => {
       if (result.isConfirmed) {
         localStorage.removeItem("loggedInUser");
@@ -33,71 +25,33 @@ function DashboardSidebar() {
   };
 
   return (
-    <aside className="vc-sidebar">
-      <Link to="/user/dashboard" className="vc-sidebar-logo" title="VetConnect">
-        <FaPaw />
+    <header className="vc-sidebar">
+      <Link to="/user/dashboard" className="vc-brand">
+        VetConnect
       </Link>
 
       <nav className="vc-sidebar-nav">
-        <NavLink
-          to="/user/dashboard"
-          className={({ isActive }) =>
-            `vc-nav-icon ${isActive ? "active" : ""}`
-          }
-          title="Dashboard"
-        >
-          <FaHome />
+        <NavLink to="/user/dashboard" className="vc-nav-link">
+          Home
         </NavLink>
-
-        <NavLink
-          to="/user/find-vet"
-          className={({ isActive }) =>
-            `vc-nav-icon ${isActive ? "active" : ""}`
-          }
-          title="Find Veterinarian"
-        >
-          <FaUserMd />
+        <NavLink to="/user/find-vet" className="vc-nav-link">
+          Vets
         </NavLink>
-
-        <NavLink
-          to="/user/appointments"
-          className={({ isActive }) =>
-            `vc-nav-icon ${isActive ? "active" : ""}`
-          }
-          title="Appointments"
-        >
-          <FaCalendarAlt />
+        <NavLink to="/user/appointments" className="vc-nav-link">
+          Appointments
         </NavLink>
-
-        <NavLink
-          to="/user/pets"
-          className={({ isActive }) =>
-            `vc-nav-icon ${isActive ? "active" : ""}`
-          }
-          title="My Pets"
-        >
-          <FaPaw />
+        <NavLink to="/user/pets" className="vc-nav-link">
+          My Pets
         </NavLink>
-
-        <NavLink
-          to="/user/profile"
-          className={({ isActive }) =>
-            `vc-nav-icon ${isActive ? "active" : ""}`
-          }
-          title="Profile"
-        >
-          <FaUser />
+        <NavLink to="/user/profile" className="vc-nav-link">
+          Profile
         </NavLink>
       </nav>
 
-      <button
-        onClick={handleLogout}
-        className="vc-nav-icon vc-logout"
-        title="Logout"
-      >
-        <FaSignOutAlt />
+      <button type="button" onClick={handleLogout} className="vc-nav-link vc-logout">
+        Log out
       </button>
-    </aside>
+    </header>
   );
 }
 

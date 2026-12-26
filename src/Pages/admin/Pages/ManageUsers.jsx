@@ -1,12 +1,7 @@
 import { useEffect, useState } from 'react'
-import {
-  FaBell,
-  FaSearch,
-  FaEye,
-  FaEdit,
-  FaTrash,
-  FaTimes
-} from 'react-icons/fa'
+import { FaSearch, FaEye, FaEdit, FaTrash, FaTimes, FaPaw } from 'react-icons/fa'
+import Swal from 'sweetalert2'
+
 import AdminNav from '../Components/AdminNav'
 import {
   getUsersApi,
@@ -16,138 +11,104 @@ import {
 } from '../../../services/apiServices'
 import './ManageUsers.css'
 
+const FILTERS = ['All', 'Active', 'Inactive']
+
+const notify = (icon, title) =>
+  Swal.fire({ icon, title, confirmButtonColor: '#087f70' })
+
 function ManageUsers() {
   const [users, setUsers] = useState([])
   const [pets, setPets] = useState([])
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState('All')
   const [loading, setLoading] = useState(true)
-
-  const [selectedUser, setSelectedUser] = useState(null)
-  const [showViewModal, setShowViewModal] = useState(false)
-  const [showEditModal, setShowEditModal] = useState(false)
-
-  const [editForm, setEditForm] = useState({
-    fullname: '',
-    email: '',
-    phone: '',
-    status: 'Active'
-  })
+  const [saving, setSaving] = useState(false)
+  const [viewUser, setViewUser] = useState(null)
+  const [editForm, setEditForm] = useState(null)
 
   const getUsersAndPets = async () => {
-  try {
-    setLoading(true)
-
-    const [usersResponse, petsResponse] = await Promise.all([
-      getUsersApi(),
-      getAllPetsApi()
-    ])
-
-    setUsers(usersResponse.data)
-    setPets(petsResponse.data)
-  } catch (error) {
-    console.error('Unable to load users and pets:', error)
-    alert('Unable to load users')
-  } finally {
-    setLoading(false)
+    try {
+      const [usersResponse, petsResponse] = await Promise.all([
+        getUsersApi(),
+        getAllPetsApi()
+      ])
+      setUsers(usersResponse.data)
+      setPets(petsResponse.data)
+    } catch (error) {
+      console.error('Unable to load users and pets:', error)
+      notify('error', 'Unable to load users')
+    } finally {
+      setLoading(false)
+    }
   }
-}
 
   useEffect(() => {
     getUsersAndPets()
   }, [])
 
- const getPetCount = (user) => {
-  return pets.filter(
-    (pet) => pet.userId === user.id
-  ).length
-}
+  const petsOf = user => pets.filter(pet => String(pet.userId) === String(user.id))
+  const statusOf = user => user.status || 'Active'
+  const initial = user => (user.fullname || 'U').charAt(0).toUpperCase()
 
-  const filteredUsers = users.filter((user) => {
-    const fullname = user.fullname || ''
-    const email = user.email || ''
-    const status = user.status || 'Active'
+  const countBy = status =>
+    status === 'All' ? users.length : users.filter(u => statusOf(u) === status).length
 
-    const matchesSearch =
-      fullname.toLowerCase().includes(search.toLowerCase()) ||
-      email.toLowerCase().includes(search.toLowerCase())
+  const term = search.trim().toLowerCase()
 
-    const matchesStatus =
-      statusFilter === 'All' || status === statusFilter
-
-    return matchesSearch && matchesStatus
-  })
-
-  const activeUsers = users.filter(
-    (user) => (user.status || 'Active') === 'Active'
-  ).length
-
-  const registeredPets = pets.length
-
-  const handleView = (user) => {
-    setSelectedUser(user)
-    setShowViewModal(true)
-  }
-
-const handleEdit = (user) => {
-  setSelectedUser(user)
-
-  setEditForm({
-    fullname: user.fullname || '',
-    email: user.email || '',
-    phone: user.phone || '',
-    status: user.status || 'Active'
-  })
-
-  setShowEditModal(true)
-}
-
-const handleSaveEdit = async () => {
-  if (!selectedUser) return
-
-  try {
-    await editUserApi(selectedUser.id, {
-      fullname: editForm.fullname,
-      email: editForm.email,
-      phone: editForm.phone,
-      status: editForm.status
-    })
-
-    await getUsersAndPets()
-
-    setShowEditModal(false)
-    setSelectedUser(null)
-  } catch (error) {
-    console.error('Unable to update user:', error)
-    alert('Unable to update user')
-  }
-}
-
- const handleDelete = async (userId) => {
-  const confirmDelete = window.confirm(
-    'Are you sure you want to delete this user?'
+  const filtered = users.filter(
+    user =>
+      (statusFilter === 'All' || statusOf(user) === statusFilter) &&
+      [user.fullname, user.email].some(v => (v || '').toLowerCase().includes(term))
   )
 
-  if (!confirmDelete) return
+  const openEdit = user =>
+    setEditForm({
+      id: user.id,
+      fullname: user.fullname || '',
+      email: user.email || '',
+      phone: user.phone || '',
+      status: statusOf(user)
+    })
 
-  try {
-    await deleteUserApi(userId)
+  const handleChange = e =>
+    setEditForm({ ...editForm, [e.target.name]: e.target.value })
 
-    await getUsersAndPets()
-  } catch (error) {
-    console.error('Unable to delete user:', error)
-    alert('Unable to delete user')
+  const saveUser = async e => {
+    e.preventDefault()
+    const { id, ...data } = editForm
+
+    setSaving(true)
+    try {
+      await editUserApi(id, data)
+      await getUsersAndPets()
+      setEditForm(null)
+      notify('success', 'User updated')
+    } catch (error) {
+      console.error('Unable to update user:', error)
+      notify('error', 'Unable to update user')
+    } finally {
+      setSaving(false)
+    }
   }
-}
 
-  const closeViewModal = () => {
-    setShowViewModal(false)
-    setSelectedUser(null)
-  }
+  const deleteUser = async user => {
+    const result = await Swal.fire({
+      icon: 'warning',
+      title: `Delete ${user.fullname || 'this user'}?`,
+      text: 'This cannot be undone.',
+      showCancelButton: true,
+      confirmButtonText: 'Delete',
+      confirmButtonColor: '#b53d4b'
+    })
+    if (!result.isConfirmed) return
 
-  const closeEditModal = () => {
-    setShowEditModal(false)
-    setSelectedUser(null)
+    try {
+      await deleteUserApi(user.id)
+      await getUsersAndPets()
+    } catch (error) {
+      console.error('Unable to delete user:', error)
+      notify('error', 'Unable to delete user')
+    }
   }
 
   return (
@@ -155,416 +116,148 @@ const handleSaveEdit = async () => {
       <AdminNav />
 
       <main className="admin-users-main">
-
-        <header className="admin-users-header">
-          <div>
-            <h1>Manage Users</h1>
-            <p>View and manage registered pet owners.</p>
-          </div>
-
-          <div className="admin-users-header-right">
-            
-
-            <div className="admin-users-admin-profile">
-              <div className="admin-users-avatar">
-                A
-              </div>
-
-              <div>
-                <strong>Administrator</strong>
-                <span>Admin</span>
-              </div>
-            </div>
-          </div>
+        <header className="mu-hero">
+          <h1>Manage Users</h1>
+          <p>{users.length} pet owners and {pets.length} registered pets</p>
         </header>
 
-        <section className="admin-users-stats">
-
-          <div className="admin-users-stat-card">
-            <span>Total Users</span>
-            <h2>{users.length}</h2>
-            <p>Registered pet owners</p>
+        <div className="mu-toolbar">
+          <div className="mu-chips">
+            {FILTERS.map(status => (
+              <button
+                type="button"
+                key={status}
+                className={statusFilter === status ? 'active' : ''}
+                onClick={() => setStatusFilter(status)}
+              >
+                {status} ({countBy(status)})
+              </button>
+            ))}
           </div>
 
-          <div className="admin-users-stat-card">
-            <span>Active Users</span>
-            <h2>{activeUsers}</h2>
-            <p>Currently active accounts</p>
+          <div className="mu-search">
+            <FaSearch />
+            <input
+              type="text"
+              aria-label="Search users"
+              placeholder="Search by name or email"
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+            />
           </div>
+        </div>
 
-          <div className="admin-users-stat-card">
-            <span>Registered Pets</span>
-            <h2>{registeredPets}</h2>
-            <p>Pets belonging to users</p>
-          </div>
+        {loading && <p>Loading users...</p>}
+        {!loading && filtered.length === 0 && <p>No users found.</p>}
 
-        </section>
+        <div className="mu-grid">
+          {filtered.map(user => (
+            <article className="mu-card" key={user.id}>
+              <span className={`mu-status ${statusOf(user).toLowerCase()}`}>
+                {statusOf(user)}
+              </span>
+              <div className="mu-avatar">{initial(user)}</div>
+              <h2>{user.fullname || 'Unknown User'}</h2>
+              <p>{user.email || '-'}</p>
+              <p>{user.phone || '-'}</p>
 
-        <section className="admin-users-content">
+              <div className="mu-pets">
+                {petsOf(user).slice(0, 4).map(pet => (
+                  <span key={pet.id} title={pet.name}>
+                    <FaPaw />
+                    {pet.image && <img src={pet.image} alt={pet.name} />}
+                  </span>
+                ))}
+                <small>
+                  {petsOf(user).length} {petsOf(user).length === 1 ? 'pet' : 'pets'}
+                </small>
+              </div>
 
-          <div className="admin-users-section-header">
-            <div>
-              <h2>Pet Owner Directory</h2>
-              <p>
-                Manage user accounts and view their information.
-              </p>
-            </div>
-          </div>
-
-          <div className="admin-users-toolbar">
-
-            <div className="admin-users-search">
-              <FaSearch />
-
-              <input
-                type="text"
-                placeholder="Search by name or email..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-              />
-            </div>
-
-            <select
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-            >
-              <option value="All">All Statuses</option>
-              <option value="Active">Active</option>
-              <option value="Inactive">Inactive</option>
-            </select>
-
-          </div>
-
-          <div className="admin-users-table-wrapper">
-
-            <table className="admin-users-table">
-
-              <thead>
-                <tr>
-                  <th>Pet Owner</th>
-                  <th>Email</th>
-                  <th>Phone</th>
-                  <th>Date Joined</th>
-                  <th>Status</th>
-                  <th>Actions</th>
-                </tr>
-              </thead>
-
-              <tbody>
-
-                {loading ? (
-                  <tr>
-                    <td
-                      colSpan="6"
-                      className="admin-users-empty"
-                    >
-                      Loading users...
-                    </td>
-                  </tr>
-                ) : filteredUsers.length === 0 ? (
-                  <tr>
-                    <td
-                      colSpan="6"
-                      className="admin-users-empty"
-                    >
-                      No users found.
-                    </td>
-                  </tr>
-                ) : (
-                  filteredUsers.map((user) => {
-
-                    const fullname =
-                      user.fullname || 'Unknown User'
-
-                    const status =
-                      user.status || 'Active'
-
-                    return (
-                      <tr key={user.id}>
-
-                        <td>
-                          <div className="admin-users-user-cell">
-
-                            <div className="admin-users-user-avatar">
-                              {fullname
-                                .charAt(0)
-                                .toUpperCase()}
-                            </div>
-
-                            <strong>
-                              {fullname}
-                            </strong>
-
-                          </div>
-                        </td>
-
-                        <td>
-                          {user.email || '-'}
-                        </td>
-
-                        <td>
-                          {user.phone || '-'}
-                        </td>
-
-                        <td>
-                          {user.createdAt || '-'}
-                        </td>
-
-                        <td>
-                          <span
-                            className={`admin-users-status ${status.toLowerCase()}`}
-                          >
-                            {status}
-                          </span>
-                        </td>
-
-                        <td>
-                          <div className="admin-users-actions">
-
-                            <button
-                              type="button"
-                              title="View user"
-                              onClick={() =>
-                                handleView(user)
-                              }
-                            >
-                              <FaEye />
-                            </button>
-
-                            <button
-                              type="button"
-                              title="Edit user"
-                              onClick={() =>
-                                handleEdit(user)
-                              }
-                            >
-                              <FaEdit />
-                            </button>
-
-                            <button
-                              type="button"
-                              className="delete"
-                              title="Delete user"
-                              onClick={() =>
-                                handleDelete(user.id)
-                              }
-                            >
-                              <FaTrash />
-                            </button>
-
-                          </div>
-                        </td>
-
-                      </tr>
-                    )
-                  })
-                )}
-
-              </tbody>
-
-            </table>
-
-          </div>
-
-          <div className="admin-users-table-footer">
-            Showing {filteredUsers.length} of {users.length} users
-          </div>
-
-        </section>
-
+              <div className="mu-actions">
+                <button type="button" onClick={() => setViewUser(user)}>
+                  <FaEye /> View
+                </button>
+                <button type="button" onClick={() => openEdit(user)}>
+                  <FaEdit /> Edit
+                </button>
+                <button
+                  type="button"
+                  className="danger"
+                  aria-label="Delete user"
+                  onClick={() => deleteUser(user)}
+                >
+                  <FaTrash />
+                </button>
+              </div>
+            </article>
+          ))}
+        </div>
       </main>
 
-      {showViewModal && selectedUser && (
-
-        <div className="admin-users-modal-overlay">
-
-          <div className="admin-users-modal">
-
-            <div className="admin-users-modal-header">
-
-              <h2>User Details</h2>
-
-              <button
-                type="button"
-                onClick={closeViewModal}
-              >
+      {viewUser && (
+        <div className="mu-overlay">
+          <div className="mu-modal">
+            <div className="mu-modal-header">
+              <h2>User details</h2>
+              <button type="button" aria-label="Close" onClick={() => setViewUser(null)}>
                 <FaTimes />
               </button>
-
             </div>
-
-            <div className="admin-users-modal-body">
-
-              <div className="admin-users-modal-avatar">
-                {(selectedUser.fullname || 'U')
-                  .charAt(0)
-                  .toUpperCase()}
-              </div>
-
-              <h3>
-                {selectedUser.fullname ||
-                  'Unknown User'}
-              </h3>
-
-              <div className="admin-users-detail">
-                <strong>Email</strong>
-                <span>
-                  {selectedUser.email || '-'}
-                </span>
-              </div>
-
-              <div className="admin-users-detail">
-                <strong>Phone</strong>
-                <span>
-                  {selectedUser.phone || '-'}
-                </span>
-              </div>
-
-              <div className="admin-users-detail">
-                <strong>Date Joined</strong>
-                <span>
-                  {selectedUser.createdAt || '-'}
-                </span>
-              </div>
-
-              <div className="admin-users-detail">
-                <strong>Status</strong>
-                <span>
-                  {selectedUser.status || 'Active'}
-                </span>
-              </div>
-
-              <div className="admin-users-detail">
-                <strong>Pets</strong>
-                <span>
-                  {getPetCount(selectedUser)}
-                </span>
-              </div>
-
-            </div>
-
+            <dl>
+              {[
+                ['Name', viewUser.fullname],
+                ['Email', viewUser.email],
+                ['Phone', viewUser.phone],
+                ['Date joined', viewUser.createdAt],
+                ['Status', statusOf(viewUser)],
+                ['Pets', petsOf(viewUser).map(p => p.name).join(', ')]
+              ].map(([label, value]) => (
+                <div key={label}>
+                  <dt>{label}</dt>
+                  <dd>{value || '-'}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
-
         </div>
-
       )}
 
-      {showEditModal && selectedUser && (
-
-        <div className="admin-users-modal-overlay">
-
-          <div className="admin-users-modal">
-
-            <div className="admin-users-modal-header">
-
-              <h2>Edit User</h2>
-
-              <button
-                type="button"
-                onClick={closeEditModal}
-              >
+      {editForm && (
+        <div className="mu-overlay">
+          <form className="mu-modal" onSubmit={saveUser}>
+            <div className="mu-modal-header">
+              <h2>Edit user</h2>
+              <button type="button" aria-label="Close" onClick={() => setEditForm(null)}>
                 <FaTimes />
               </button>
-
             </div>
 
-            <div className="admin-users-modal-body">
+            <label>
+              Full name
+              <input name="fullname" value={editForm.fullname} onChange={handleChange} required />
+            </label>
+            <label>
+              Email
+              <input type="email" name="email" value={editForm.email} onChange={handleChange} required />
+            </label>
+            <label>
+              Phone
+              <input name="phone" value={editForm.phone} onChange={handleChange} />
+            </label>
+            <label>
+              Status
+              <select name="status" value={editForm.status} onChange={handleChange}>
+                <option>Active</option>
+                <option>Inactive</option>
+              </select>
+            </label>
 
-              <label>
-                Full Name
-
-                <input
-                  type="text"
-                  value={editForm.fullname}
-                  onChange={(e) =>
-                    setEditForm({
-                      ...editForm,
-                      fullname: e.target.value
-                    })
-                  }
-                />
-              </label>
-
-              <label>
-                Email
-
-                <input
-                  type="email"
-                  value={editForm.email}
-                  onChange={(e) =>
-                    setEditForm({
-                      ...editForm,
-                      email: e.target.value
-                    })
-                  }
-                />
-              </label>
-
-              <label>
-                Phone
-
-                <input
-                  type="text"
-                  value={editForm.phone}
-                  onChange={(e) =>
-                    setEditForm({
-                      ...editForm,
-                      phone: e.target.value
-                    })
-                  }
-                />
-              </label>
-
-              <label>
-                Status
-
-                <select
-                  value={editForm.status}
-                  onChange={(e) =>
-                    setEditForm({
-                      ...editForm,
-                      status: e.target.value
-                    })
-                  }
-                >
-                  <option value="Active">
-                    Active
-                  </option>
-
-                  <option value="Inactive">
-                    Inactive
-                  </option>
-                </select>
-              </label>
-
-              <div className="admin-users-modal-buttons">
-
-                <button
-                  type="button"
-                  className="admin-users-cancel-btn"
-                  onClick={closeEditModal}
-                >
-                  Cancel
-                </button>
-
-                <button
-                  type="button"
-                  className="admin-users-save-btn"
-                  onClick={handleSaveEdit}
-                >
-                  Save Changes
-                </button>
-
-              </div>
-
-            </div>
-
-          </div>
-
+            <button type="submit" className="mu-save" disabled={saving}>
+              {saving ? 'Saving...' : 'Save changes'}
+            </button>
+          </form>
         </div>
-
       )}
-
     </div>
   )
 }

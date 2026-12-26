@@ -5,48 +5,60 @@ import { loginApi } from "../../services/apiServices";
 import "./Login.css";
 
 function Login() {
+  const navigate = useNavigate();
 
-  const navigate = useNavigate()
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+
+  const [message, setMessage] = useState("");
+  const [messageType, setMessageType] = useState("");
 
   const handleLogin = async (e) => {
-  e.preventDefault();
+    e.preventDefault();
 
-  try {
-    const response = await loginApi({ email, password });
+    // Clear previous message
+    setMessage("");
+    setMessageType("");
 
-    if (response.data.length > 0) {
-      const loggedInUser = response.data[0];
+    try {
+      const response = await loginApi({ email, password });
 
-      localStorage.setItem(
-        "loggedInUser",
-        JSON.stringify(loggedInUser)
-      );
+      if (response.data.length > 0) {
+        const loggedInUser = response.data[0];
 
-      alert("Login successful");
+        // Save logged-in user
+        localStorage.setItem(
+          "loggedInUser",
+          JSON.stringify(loggedInUser)
+        );
 
-      if (loggedInUser.role === "user") {
-        navigate("/user/dashboard");
-      } 
-    
-      else if (loggedInUser.role === "admin") {
-        navigate("/admin/dashboard");
-      } 
-      else {
-        alert("Invalid user role. Please contact the administrator.");
+        // Redirect based on role
+        if (loggedInUser.role === "user") {
+          navigate("/user/dashboard");
+        } else if (loggedInUser.role === "admin") {
+          navigate("/admin/dashboard");
+        } else {
+          setMessage(
+            "Invalid user role. Please contact the administrator."
+          );
+          setMessageType("error");
+        }
+      } else {
+        setMessage("Invalid email or password.");
+        setMessageType("error");
       }
-    } 
-    else {
-      alert("Invalid email or password");
+    } catch (error) {
+      console.error("Login error:", error);
+
+      setMessage("Something went wrong. Please try again.");
+      setMessageType("error");
     }
-  } catch (error) {
-    alert("Something went wrong. Please try again.");
-  }
-};
+  };
+
   return (
     <div className="login-page">
       <div className="login-card">
+
         <Link to="/" className="back-home">
           ← Back to Home
         </Link>
@@ -57,12 +69,20 @@ function Login() {
         </div>
 
         <h1>Welcome Back!</h1>
+
         <p>Login to continue caring for your pets.</p>
+
+        {/* Error message */}
+        {message && (
+          <div className={`login-message ${messageType}`}>
+            {message}
+          </div>
+        )}
 
         <form onSubmit={handleLogin}>
           <input
             value={email}
-            onChange={e => setEmail(e.target.value)}
+            onChange={(e) => setEmail(e.target.value)}
             type="email"
             placeholder="Email Address"
             required
@@ -70,17 +90,20 @@ function Login() {
 
           <input
             value={password}
-            onChange={e => setPassword(e.target.value)}
+            onChange={(e) => setPassword(e.target.value)}
             type="password"
             placeholder="Password"
             required
           />
 
-          <button type="submit">Login</button>
+          <button type="submit">
+            Login
+          </button>
         </form>
 
         <p className="register-text">
-          Don't have an account? <Link to="/register">Register</Link>
+          Don't have an account?{" "}
+          <Link to="/register">Register</Link>
         </p>
 
       </div>

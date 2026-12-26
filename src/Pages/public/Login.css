@@ -25,7 +25,7 @@
 }
 
 .back-home:hover {
-  text-decoration: underline;
+  text-decoration: none;
 }
 
 .login-brand {
@@ -100,7 +100,7 @@
 }
 
 .register-text a:hover {
-  text-decoration: underline;
+  text-decoration: none;
 }
 
 @media (max-width: 480px) {

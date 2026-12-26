@@ -1,563 +1,454 @@
-
-.vc-vet-page {
+.vn-page {
+  --dark: #173f38;
+  --green: #087f70;
+  --mint: #63cdb5;
+  --bg: #f5faf8;
   display: flex;
+  flex-direction: column;
   min-height: 100vh;
-  background: #f7faf8;
-  color: #173f38;
-  font-family: "DM Sans", sans-serif;
-  font-size: 14px;
-}
-
-
-.vc-vet-sidebar {
-  width: 76px;
-  min-width: 76px;
-  background: #ffffff;
-  border-right: 1px solid #e7efeb;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 25px 0;
-  gap: 40px;
-}
-
-.vc-vet-logo {
-  width: 45px;
-  height: 45px;
-  background: #087f70;
-  color: white;
-  border-radius: 14px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 21px;
-}
-
-.vc-vet-nav {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-}
-
-.vc-vet-nav a,
-.vc-vet-logout {
-  width: 44px;
-  height: 44px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 12px;
-  color: #84968e;
-  font-size: 18px;
-  transition: 0.2s ease;
-}
-
-.vc-vet-nav a:hover,
-.vc-vet-nav a.active {
-  background: #e8f7f1;
-  color: #087f70;
-}
-
-.vc-vet-logout {
-  margin-top: auto;
-}
-
-.vc-vet-main {
-  flex: 1;
-  min-width: 0;
-  padding: 38px 45px;
-}
-
-.vc-vet-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 35px;
-}
-
-.vc-vet-date {
-  font-size: 11px;
-  letter-spacing: 1.5px;
-  font-weight: 700;
-  color: #087f70;
-}
-
-.vc-vet-header h1 {
+  background: var(--bg);
+  color: var(--dark);
   font-family: "Manrope", sans-serif;
-  font-size: 32px;
-  font-weight: 800;
-  letter-spacing: -0.8px;
-  line-height: 1.3;
-  margin: 12px 0;
-  color: #173f38;
 }
 
-.vc-vet-header p {
-  margin: 0;
-  color: #71847d;
-  font-size: 15px;
-  line-height: 1.7;
-}
-
-.vc-vet-notification {
-  width: 46px;
-  height: 46px;
-  border: 1px solid #e8efeb;
-  background: #ffffff;
-  border-radius: 14px;
-  color: #173f38;
-  font-size: 17px;
-  cursor: pointer;
-  transition: 0.2s ease;
-}
-
-.vc-vet-notification:hover {
-  background: #e8f7f1;
-  color: #087f70;
-}
-
-
-.vc-vet-search-section {
-  display: flex;
-  gap: 16px;
-  margin-bottom: 38px;
-}
-
-.vc-vet-search-box {
+.vn-main {
   flex: 1;
-  display: flex;
-  align-items: center;
-  gap: 13px;
-  background: #ffffff;
-  border: 1px solid #e3ece7;
-  border-radius: 15px;
-  padding: 9px 10px 9px 18px;
-  color: #84968e;
-  box-shadow: 0 3px 12px rgba(23, 63, 56, 0.02);
-}
-
-.vc-vet-search-box input {
-  flex: 1;
-  min-width: 0;
-  border: none;
-  outline: none;
-  font-family: "DM Sans", sans-serif;
-  font-size: 14px;
-  color: #173f38;
-  background: transparent;
-}
-
-.vc-vet-search-box input::placeholder {
-  color: #9aa9a2;
-}
-
-.vc-vet-search-box button {
-  background: #087f70;
-  border: none;
-  color: white;
-  padding: 13px 24px;
-  border-radius: 11px;
-  font-family: "DM Sans", sans-serif;
-  cursor: pointer;
-  font-size: 13px;
-  font-weight: 600;
-  transition: 0.2s ease;
-}
-
-.vc-vet-search-box button:hover {
-  background: #06685d;
-}
-
-.vc-vet-filter {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 0 17px;
-  background: #ffffff;
-  border: 1px solid #e3ece7;
-  border-radius: 15px;
-  color: #087f70;
-}
-
-.vc-vet-filter select {
-  border: none;
-  outline: none;
-  background: transparent;
-  color: #173f38;
-  font-family: "DM Sans", sans-serif;
-  font-size: 13px;
-  font-weight: 500;
-  cursor: pointer;
-}
-
-
-.vc-vet-results-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 25px;
-}
-
-.vc-vet-results-heading h2 {
-  font-family: "Manrope", sans-serif;
-  font-size: 23px;
-  font-weight: 700;
-  letter-spacing: -0.4px;
-  margin: 0 0 8px;
-  color: #173f38;
-}
-
-.vc-vet-results-heading p {
-  font-size: 14px;
-  color: #82938c;
+  width: 100%;
   margin: 0;
-}
-
-
-.vc-vet-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 24px;
-}
-
-
-.vc-vet-card {
-  background: #ffffff;
-  border: 1px solid #e7efeb;
-  border-radius: 22px;
   padding: 24px;
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
 }
 
-.vc-vet-card:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 14px 32px rgba(8, 127, 112, 0.09);
-  border-color: #c8e5da;
+.vn-main h1,
+.vn-main h2,
+.vn-main p {
+  margin: 0;
+  color: inherit;
 }
 
-.vc-vet-card-top {
+.vn-main h1 {
+  font-size: 34px;
+  font-weight: 800;
+}
+
+.vn-main h2 {
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.vn-top {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 20px;
+}
+
+.vn-card,
+.vn-next {
+  border-radius: 24px;
+  padding: 24px;
+}
+
+.vn-card {
+  background: #fff;
+}
+
+.vn-next {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  background: var(--dark);
+  color: #fff;
+}
+
+.vn-next img {
+  width: 140px;
+  height: 140px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.vn-next div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.vn-next h2 {
+  font-size: 30px;
+}
+
+.vn-btn {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 22px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.vn-btn-mint,
+.vn-btn-mint:hover {
+  background: var(--mint);
+  color: var(--dark);
+}
+
+.vn-btn-green,
+.vn-btn-green:hover {
+  background: var(--green);
+  color: #fff;
+}
+
+.vn-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.vn-stats > div {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #e8f0ed;
 }
 
-.vc-vet-availability {
+.vn-stats strong {
+  font-size: 28px;
+}
+
+.vn-card-header {
   display: flex;
+  justify-content: space-between;
   align-items: center;
-  gap: 7px;
-  color: #087f70;
-  font-size: 11px;
-  font-weight: 600;
-  background: #e8f7f1;
-  padding: 8px 11px;
-  border-radius: 20px;
+  margin-bottom: 16px;
 }
 
-.vc-vet-status-dot {
-  width: 6px;
-  height: 6px;
-  background: #087f70;
-  border-radius: 50%;
-}
-
-.vc-vet-rating {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 13px;
-  font-weight: 600;
-  color: #173f38;
-}
-
-.vc-vet-rating svg {
-  color: #d5a94f;
-}
-
-.vc-vet-rating small {
-  font-size: 11px;
-  font-weight: 400;
-  color: #84968e;
-}
-
-.vc-vet-doctor {
-  display: flex;
-  justify-content: center;
-  margin: 25px 0 18px;
-}
-
-.vc-vet-doctor img {
-  width: 115px;
-  height: 115px;
-  object-fit: cover;
-  border-radius: 50%;
-  border: 5px solid #e8f7f1;
-}
-
-.vc-vet-card-info {
-  text-align: center;
-  line-height: 1.6;
-}
-
-.vc-vet-card-info h3 {
-  font-family: "Manrope", sans-serif;
-  font-size: 19px;
+.vn-card-header a {
+  color: var(--green);
   font-weight: 700;
-  letter-spacing: -0.3px;
-  margin: 0 0 10px;
-  color: #173f38;
 }
 
-.vc-vet-specialty {
-  display: inline-block;
-  color: #087f70;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.2px;
-  background: #e8f7f1;
-  padding: 7px 13px;
+.vn-pets {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.vn-pet {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 16px;
   border-radius: 20px;
-}
-
-.vc-vet-clinic,
-.vc-vet-experience {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  color: #71847d;
-  font-size: 13px;
-  line-height: 1.5;
-  margin: 14px 0;
-}
-
-.vc-vet-clinic svg,
-.vc-vet-experience svg {
-  color: #087f70;
-  flex-shrink: 0;
-}
-
-
-.vc-vet-card-actions {
-  display: flex;
-  gap: 10px;
-  margin-top: 25px;
-}
-
-.vc-vet-profile-btn,
-.vc-vet-book-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  padding: 13px 10px;
-  border-radius: 11px;
-  font-family: "DM Sans", sans-serif;
-  font-size: 13px;
-  font-weight: 600;
+  background: #e1f5ed;
+  color: var(--dark);
   text-decoration: none;
-  transition: 0.2s ease;
-  cursor: pointer;
-}
-
-.vc-vet-profile-btn {
-  flex: 1;
-  background: #e8f7f1;
-  color: #087f70;
-  border: none;
-}
-
-.vc-vet-profile-btn:hover {
-  background: #d6eee5;
-}
-
-.vc-vet-book-btn {
-  flex: 1;
-  background: #087f70;
-  color: #ffffff;
-}
-
-.vc-vet-book-btn:hover {
-  background: #06685d;
-  color: white;
-}
-
-
-.vc-vet-empty {
   text-align: center;
-  padding: 65px 20px;
-  background: #ffffff;
-  border-radius: 20px;
-  color: #84968e;
 }
 
-.vc-vet-empty svg {
-  font-size: 32px;
-  color: #087f70;
+.vn-pet:nth-child(1) {
+  background: #e1f5ed;
 }
 
-.vc-vet-empty h3 {
-  font-family: "Manrope", sans-serif;
-  font-size: 20px;
-  font-weight: 700;
-  color: #173f38;
+.vn-pet:nth-child(3) {
+  background: #e1f5ed;
 }
 
-.vc-vet-empty p {
-  font-size: 14px;
+.vn-pet:hover {
+  color: var(--dark);
 }
 
+.vn-pet img {
+  width: 104px;
+  height: 104px;
+  border-radius: 50%;
+  object-fit: cover;
+}
 
-.vc-vet-footer {
+.vn-pet-add {
+  border: 2px dashed var(--green);
+}
+
+.vn-page a:focus-visible {
+  outline: 3px solid var(--green);
+  outline-offset: 3px;
+}
+
+.vn-visit {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  padding: 14px 0;
+  border-top: 1px solid #e8f0ed;
+}
+
+.vn-visit > strong {
+  width: 120px;
+  color: var(--green);
+}
+
+.vn-visit div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.vn-shortcuts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.vn-shortcut {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--dark);
+  text-decoration: none;
+}
+
+.vn-shortcut:hover {
+  background: #e1f5ed;
+  color: var(--dark);
+}
+
+.vn-footer {
   text-align: center;
-  color: #9aaba4;
   font-size: 12px;
-  padding: 45px 0 10px;
+  color: #5f756e;
 }
 
-@media (max-width: 1200px) {
-  .vc-vet-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .vc-vet-main {
-    padding: 32px;
-  }
-}
-
-@media (max-width: 900px) {
-  .vc-vet-page {
-    flex-direction: column;
-    width: 100%;
-  }
-
-  .vc-vet-sidebar {
-    width: 100%;
-    min-width: 0;
-    height: auto;
-    min-height: 65px;
-    padding: 10px 15px;
-    flex-direction: row;
-    justify-content: space-between;
-    gap: 10px;
-    box-sizing: border-box;
-    border-right: none;
-    border-bottom: 1px solid #e7efeb;
-  }
-
-  .vc-vet-logo {
-    flex-shrink: 0;
-  }
-
-  .vc-vet-nav {
-    flex: 1;
-    min-width: 0;
-    flex-direction: row;
-    justify-content: center;
-    gap: 8px;
-    overflow-x: auto;
-  }
-
-  .vc-vet-nav a,
-  .vc-vet-logout {
-    width: 38px;
-    height: 38px;
-    min-width: 38px;
-    font-size: 16px;
-    flex-shrink: 0;
-  }
-
-  .vc-vet-logout {
-    margin-top: 0;
-  }
-
-  .vc-vet-main {
-    width: 100%;
-    min-width: 0;
-    padding: 25px 22px;
-    box-sizing: border-box;
-  }
-}
-
-/* Mobile */
-
-@media (max-width: 700px) {
-  .vc-vet-main {
-    padding: 22px 17px;
-  }
-
-  .vc-vet-header {
-    align-items: flex-start;
-    gap: 15px;
-  }
-
-  .vc-vet-header h1 {
-    font-size: 25px;
-  }
-
-  .vc-vet-header p {
-    font-size: 13px;
-  }
-
-  .vc-vet-search-section {
-    flex-direction: column;
-  }
-
-  .vc-vet-search-box {
-    padding-left: 12px;
-  }
-
-  .vc-vet-search-box button {
-    padding: 12px 15px;
-  }
-
-  .vc-vet-filter {
-    min-height: 48px;
-  }
-
-  .vc-vet-grid {
+@media (max-width: 1000px) {
+  .vn-top {
     grid-template-columns: 1fr;
   }
 }
 
-
-@media (max-width: 500px) {
-  .vc-vet-sidebar {
-    padding: 10px;
-    gap: 6px;
+@media (max-width: 600px) {
+  .vn-main {
+    padding: 16px;
   }
 
-  .vc-vet-logo,
-  .vc-vet-nav a,
-  .vc-vet-logout {
-    width: 36px;
-    height: 36px;
-    min-width: 36px;
-    font-size: 15px;
+  .vn-main h1 {
+    font-size: 26px;
   }
 
-  .vc-vet-nav {
-    justify-content: flex-start;
-    gap: 4px;
+  .vn-next {
+    flex-direction: column;
+    align-items: flex-start;
   }
 
-  .vc-vet-main {
-    padding: 18px 14px;
+  .vn-pets,
+  .vn-shortcuts {
+    grid-template-columns: 1fr;
+  }
+}
+
+.vn-pets .vn-pet {
+  justify-content: flex-start;
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid #dcebe6;
+  border-radius: 24px;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.vn-pets .vn-pet:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 28px rgba(23, 63, 56, 0.12);
+}
+
+.vn-pet-banner {
+  position: relative;
+  align-self: stretch;
+  height: 96px;
+  background: #173f38;
+  color: rgba(255, 255, 255, 0.18);
+}
+
+.vn-pet:nth-child(2) .vn-pet-banner {
+  background: #087f70;
+}
+
+.vn-pet:nth-child(3) .vn-pet-banner {
+  background: #2f9e8a;
+}
+
+.vn-pet-banner svg {
+  position: absolute;
+}
+
+.vn-pet-banner svg:first-child {
+  right: 14px;
+  top: 10px;
+  font-size: 62px;
+}
+
+.vn-pet-banner svg:last-child {
+  left: 24px;
+  top: 46px;
+  font-size: 32px;
+}
+
+.vn-pets .vn-pet img {
+  position: relative;
+  width: 128px;
+  height: 128px;
+  margin-top: -64px;
+  border: 6px solid #fff;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.vn-pet-body {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 20px 22px;
+}
+
+.vn-pet-body strong {
+  font-size: 24px;
+}
+
+.vn-pet-body span {
+  padding: 6px 14px;
+  border-radius: 20px;
+  background: #e1f5ed;
+  color: #076b5e;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.vn-pet-body em {
+  align-self: stretch;
+  padding: 12px;
+  border-radius: 22px;
+  background: #f0f9f6;
+  color: #087f70;
+  font-style: normal;
+  font-weight: 800;
+}
+
+.vn-pets .vn-pet-add {
+  justify-content: center;
+  min-height: 160px;
+  border: 2px dashed #087f70;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vn-pets .vn-pet {
+    transition: none;
+  }
+}
+
+.vn-card-header a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+  transition: color 0.3s ease, transform 0.3s ease;
+}
+
+.vn-card-header a:hover {
+  color: #71a98c;
+  transform: translateX(4px);
+}
+
+.vn-main {
+  gap: 16px;
+}
+
+.vn-main h1 {
+  font-size: 28px;
+}
+
+.vn-card {
+  padding: 20px;
+}
+
+.vn-next {
+  padding: 20px 24px;
+}
+
+.vn-next img {
+  width: 116px;
+  height: 116px;
+}
+
+.vn-next h2 {
+  font-size: 26px;
+}
+
+.vn-stats {
+  gap: 8px;
+}
+
+.vn-stats > div {
+  padding-bottom: 6px;
+}
+
+.vn-stats strong {
+  font-size: 22px;
+}
+
+.vn-card-header {
+  margin-bottom: 12px;
+}
+
+.vn-pet-banner {
+  height: 68px;
+}
+
+.vn-pet-banner svg:first-child {
+  font-size: 46px;
+  top: 8px;
+}
+
+.vn-pet-banner svg:last-child {
+  font-size: 24px;
+  top: 30px;
+}
+
+.vn-pets .vn-pet img {
+  width: 100px;
+  height: 100px;
+  margin-top: -50px;
+  border-width: 5px;
+}
+
+.vn-pet-body {
+  gap: 8px;
+  padding: 6px 16px 16px;
+}
+
+.vn-pet-body strong {
+  font-size: 20px;
+}
+
+.vn-pet-body em {
+  padding: 9px;
+}
+
+@media (max-width: 600px) {
+  .vn-main h1 {
+    font-size: 24px;
   }
 
-  .vc-vet-header h1 {
-    font-size: 22px;
-  }
-
-  .vc-vet-results-heading h2 {
-    font-size: 20px;
-  }
-
-  .vc-vet-card {
-    padding: 19px;
-  }
-
-  .vc-vet-card-actions {
-    gap: 8px;
+  .vn-next {
+    padding: 20px;
   }
 }

@@ -1,169 +1,202 @@
+
 import React, { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   FaSearch,
   FaMapMarkerAlt,
   FaStar,
   FaClock,
-  FaFilter,
   FaArrowRight,
+  FaArrowLeft,
+  FaPaw,
 } from "react-icons/fa";
+
 import "./FindVet.css";
 import DashboardSidebar from "../../../Components/DashboardSidebar";
 import { getVetsApi } from "../../../services/apiServices";
 
 function FindVeterinarian({ isDashboard = false }) {
-  const [veterinarians, setVeterinarians] = useState([])
+  const navigate = useNavigate();
+
+  const [veterinarians, setVeterinarians] = useState([]);
   const [search, setSearch] = useState("");
   const [specialty, setSpecialty] = useState("All");
 
-  const fetchVets = async () => {
+  const getVeterinarians = async () => {
     try {
-      const response = await getVetsApi()
-      setVeterinarians(response.data)
+      const response = await getVetsApi();
+      setVeterinarians(response.data);
     } catch (error) {
       console.error("Failed to fetch veterinarians:", error);
     }
-  }
+  };
 
   useEffect(() => {
-    fetchVets()
-  }, [])
+    getVeterinarians();
+  }, []);
+
+  // Convert old availability values into the new status
+  const getAvailability = (availability) => {
+    if (
+      availability === "Available Today" ||
+      availability === "Available Tomorrow"
+    ) {
+      return "Available";
+    }
+
+    return availability;
+  };
+
+  const isBookable = (availability) =>
+    getAvailability(availability) === "Available";
 
   const specialties = [
     "All",
-    ...new Set(veterinarians.map((doctor) => doctor.specialty))
+    ...new Set(
+      veterinarians.map((doctor) => doctor.specialty).filter(Boolean)
+    ),
   ];
 
-  const filteredVeterinarians = veterinarians.filter((doctor) => {
-    const matchesSearch =
-      doctor.name.toLowerCase().includes(search.toLowerCase()) ||
-      doctor.specialty.toLowerCase().includes(search.toLowerCase()) ||
-      doctor.clinic.toLowerCase().includes(search.toLowerCase());
+  const term = search.trim().toLowerCase();
 
-    const matchesSpecialty =
-      specialty === "All" || doctor.specialty === specialty;
-
-    return matchesSearch && matchesSpecialty;
-  });
-
+  const filtered = veterinarians.filter(
+    (doctor) =>
+      (specialty === "All" || doctor.specialty === specialty) &&
+      [doctor.name, doctor.specialty, doctor.clinic].some((value) =>
+        value?.toLowerCase().includes(term)
+      )
+  );
 
   return (
-    <div className={`vc-vet-page ${isDashboard ? "dashboard-vet-page" : "public-vet-page"}`}>
+    <div className="vc-vet-page">
       {isDashboard && <DashboardSidebar />}
+
       <main className="vc-vet-main">
-        <header className="vc-vet-header">
-          <div>
-            <span className="vc-vet-date">
-              YOUR PET'S HEALTH MATTERS
-            </span>
+        {!isDashboard && (
+          <button
+            type="button"
+            className="vc-vet-back-btn"
+            onClick={() => navigate(-1)}
+          >
+            <FaArrowLeft /> Back
+          </button>
+        )}
 
-            <h1>Find a Veterinarian</h1>
+        <header className="vc-vet-hero">
+          <h1>Find a veterinarian</h1>
+          <p>The right care for your furry friend.</p>
 
-            <p>
-              Discover trusted veterinarians and find the right care
-              for your furry friend.
-            </p>
-          </div>
-
-        </header>
-
-        <section className="vc-vet-search-section">
           <div className="vc-vet-search-box">
             <FaSearch />
-
             <input
               type="text"
-              placeholder="Search veterinarian, specialty, or clinic..."
+              aria-label="Search veterinarians"
+              placeholder="Search by name, specialty or clinic"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
           </div>
 
-          <div className="vc-vet-filter">
-            <FaFilter />
+          <FaPaw className="vc-vet-hero-paw" />
+        </header>
 
-            <select
-              value={specialty}
-              onChange={(e) => setSpecialty(e.target.value)}
+        <div className="vc-vet-chips">
+          {specialties.map((item) => (
+            <button
+              type="button"
+              key={item}
+              className={specialty === item ? "active" : ""}
+              onClick={() => setSpecialty(item)}
             >
-              {specialties.map((item) => (
-                <option key={item} value={item}>
-                  {item === "All" ? "All Specialties" : item}
-                </option>
-              ))}
-            </select>
-          </div>
-        </section>
+              {item === "All" ? "All specialties" : item}
+            </button>
+          ))}
+        </div>
 
-        <section className="vc-vet-results">
-          <div className="vc-vet-results-heading">
-            <div>
-              <h2>Available Veterinarians</h2>
-              <p>{filteredVeterinarians.length} veterinarians found</p>
-            </div>
-          </div>
+        <p className="vc-vet-count">
+          {filtered.length}{" "}
+          {filtered.length === 1 ? "veterinarian" : "veterinarians"} found
+        </p>
 
-          <div className="vc-vet-grid">
-            {filteredVeterinarians.map((doctor) => (
-              <div className="vc-vet-card" key={doctor.id}>
+        <div className="vc-vet-grid">
+          {filtered.map((doctor) => {
+            const availability = getAvailability(doctor.availability);
+            const canBook = isBookable(doctor.availability);
+
+            return (
+              <article className="vc-vet-card" key={doctor.id}>
                 <div className="vc-vet-card-top">
-                  <span className="vc-vet-availability">
-                    <span className="vc-vet-status-dot" />
-                    {doctor.availability}
-                  </span>
-
                   <span className="vc-vet-rating">
-                    <FaStar />
-                    {doctor.rating}
+                    <FaStar /> {doctor.rating}{" "}
                     <small>({doctor.reviews})</small>
                   </span>
                 </div>
 
-                <div className="vc-vet-doctor">
-                  <img src={doctor.image} alt={doctor.name} />
-                </div>
+                <img
+                  className="vc-vet-photo"
+                  src={doctor.image}
+                  alt={doctor.name}
+                />
 
                 <div className="vc-vet-card-info">
-                  <h3>{doctor.name}</h3>
+                  <h2>{doctor.name}</h2>
 
                   <span className="vc-vet-specialty">
                     {doctor.specialty}
                   </span>
 
-                  <p className="vc-vet-clinic">
-                    <FaMapMarkerAlt />
-                    {doctor.clinic}
-                  </p>
+                  <div className="vc-vet-facts">
+                    <p>
+                      <FaMapMarkerAlt /> {doctor.clinic}
+                    </p>
+                    <p>
+                      <FaClock /> {doctor.experience}
+                    </p>
+                  </div>
 
-                  <p className="vc-vet-experience">
-                    <FaClock />
-                    {doctor.experience}
-                  </p>
-                </div>
+                  {availability && (
+                    <span className="vc-vet-availability">
+                      {availability}
+                    </span>
+                  )}
 
-                <div className="vc-vet-card-actions">
-                  <Link
-                    to={isDashboard
-                      ? `/user/appointments/book/${doctor.id}`
-                      : `/login`}
-                    className="vc-vet-book-btn"
-                  >
-                    Book <FaArrowRight />
-                  </Link>
+                  {isDashboard ? (
+                    canBook ? (
+                      <Link
+                        to={`/user/appointments/book/${doctor.id}`}
+                        className="vc-vet-book-btn"
+                      >
+                        Book appointment <FaArrowRight />
+                      </Link>
+                    ) : (
+                      <button
+                        type="button"
+                        className="vc-vet-book-btn vc-vet-book-disabled"
+                        disabled
+                      >
+                        {availability === "Fully Booked"
+                          ? "Fully Booked"
+                          : "Currently Unavailable"}
+                      </button>
+                    )
+                  ) : (
+                    <Link to="/login" className="vc-vet-book-btn">
+                      Book appointment <FaArrowRight />
+                    </Link>
+                  )}
                 </div>
-              </div>
-            ))}
+              </article>
+            );
+          })}
+        </div>
+
+        {filtered.length === 0 && (
+          <div className="vc-vet-empty">
+            <FaSearch />
+            <h3>No veterinarians found</h3>
+            <p>Try a different name or specialty.</p>
           </div>
-
-          {filteredVeterinarians.length === 0 && (
-            <div className="vc-vet-empty">
-              <FaSearch />
-              <h3>No veterinarians found</h3>
-              <p>Try searching with a different name or specialty.</p>
-            </div>
-          )}
-        </section>
+        )}
 
         <footer className="vc-vet-footer">
           © 2026 VetConnect. Caring for pets, together.

@@ -1,56 +1,110 @@
+
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { FaPaw, FaPlus, FaArrowLeft } from "react-icons/fa";
+import {
+  FaPaw,
+  FaPlus,
+  FaArrowLeft,
+  FaCheckCircle,
+  FaHeart,
+  FaDog,
+  FaImage,
+} from "react-icons/fa";
+import Swal from "sweetalert2";
+
 import "./AddPet.css";
 import DashboardSidebar from "../../../Components/DashboardSidebar";
 import { savePetApi } from "../../../services/apiServices";
 
+const initialPetDetails = {
+  name: "",
+  species: "",
+  breed: "",
+  gender: "",
+  dob: "",
+  color: "",
+  weight: "",
+  microchipId: "",
+  image: "",
+  notes: "",
+};
+
 function AddPet() {
   const navigate = useNavigate();
 
-  const [petDetails, setPetDetails] = useState({
-    name: "",
-    species: "",
-    breed: "",
-    gender: "",
-    dob: "",
-    color: "",
-    weight: "",
-    microchipId: "",
-    image: "",
-    notes: ""
-  });
-
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-
-    setPetDetails({
-      ...petDetails,
-      [name]: value
-    });
-  };
+  const [petDetails, setPetDetails] = useState(initialPetDetails);
+  const [isSaving, setIsSaving] = useState(false);
 
   const loggedInUser = JSON.parse(
     localStorage.getItem("loggedInUser") || "null"
   );
 
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+
+    setPetDetails((previous) => ({
+      ...previous,
+      [name]: value,
+    }));
+  };
+
   const handleSave = async (e) => {
     e.preventDefault();
 
+    if (!loggedInUser?.id) {
+      Swal.fire({
+        icon: "error",
+        title: "Login Required",
+        text: "Please log in to add your pet.",
+        confirmButtonColor: "#087f70",
+      });
+      return;
+    }
+
+    if (petDetails.dob > new Date().toISOString().split("T")[0]) {
+      Swal.fire({
+        icon: "warning",
+        title: "Invalid Date",
+        text: "Date of birth cannot be in the future.",
+        confirmButtonColor: "#087f70",
+      });
+      return;
+    }
+
     const newPetDetails = {
       ...petDetails,
-      userId: loggedInUser.id
+      weight: petDetails.weight ? Number(petDetails.weight) : "",
+      userId: loggedInUser.id,
     };
+
+    setIsSaving(true);
 
     try {
       const response = await savePetApi(newPetDetails);
 
-      if (response.status === 201) {
-        alert("Pet added successfully!");
+      if (response.status >= 200 && response.status < 300) {
+        await Swal.fire({
+          icon: "success",
+          title: "Pet Added Successfully!",
+          text: `${petDetails.name} is now part of your VetConnect family.`,
+          confirmButtonColor: "#087f70",
+        });
+
         navigate("/user/pets");
+      } else {
+        throw new Error("Unable to save pet details.");
       }
     } catch (error) {
-      alert("failed to add pet details");
+      console.error("Failed to add pet:", error);
+
+      Swal.fire({
+        icon: "error",
+        title: "Something Went Wrong",
+        text: "Unable to add your pet. Please try again.",
+        confirmButtonColor: "#087f70",
+      });
+    } finally {
+      setIsSaving(false);
     }
   };
 
@@ -60,112 +114,152 @@ function AddPet() {
 
       <main className="vc-add-pet-main">
 
+        {/* PAGE HEADER */}
         <header className="vc-add-pet-header">
           <div>
-            <p className="vc-add-pet-greeting">
+            <span className="vc-add-pet-eyebrow">
+              <FaPaw />
               PET PARENT PORTAL
-            </p>
+            </span>
 
             <h1>Add a New Pet</h1>
 
-            <p className="vc-add-pet-subtitle">
-              Create a profile for your furry family member.
+            <p>
+              Every little detail helps us take better care
+              of your companion.
             </p>
           </div>
 
-          <div className="vc-add-pet-user">
-            <div className="vc-add-pet-user-avatar">
-              {loggedInUser?.fullname?.charAt(0)?.toUpperCase() || "P"}
-            </div>
-
-            <div>
-              <strong>{loggedInUser?.fullname || "Pet Parent"}</strong>
-              <small>Pet Owner</small>
-            </div>
-          </div>
+          <Link to="/user/pets" className="vc-add-pet-back">
+            <FaArrowLeft />
+            Back to My Pets
+          </Link>
         </header>
 
-        <section className="vc-add-pet-banner">
-          <div className="vc-add-pet-banner-content">
-            <span className="vc-add-pet-banner-label">
-              NEW PET PROFILE
-            </span>
+        {/* MAIN CONTENT */}
+        <div className="vc-add-pet-content">
 
-            <h2>
-              Tell us about your best friend.
-            </h2>
+          {/* LEFT INTRO PANEL */}
+          <aside className="vc-add-pet-intro">
 
-            <p>
-              Add a few details about your pet so we can keep
-              their veterinary information organized and provide
-              personalized care.
-            </p>
-          </div>
-
-          <div className="vc-add-pet-banner-icon">
-            <FaPaw />
-          </div>
-        </section>
-
-        <section className="vc-add-pet-card">
-
-          <div className="vc-add-pet-card-header">
-            <div>
-              <span className="vc-add-pet-section-label">
-                PET INFORMATION
+            <div className="vc-add-pet-intro-top">
+              <span className="vc-add-pet-intro-label">
+                A NEW MEMBER
               </span>
 
-              <h2>Pet Profile Details</h2>
+              <div className="vc-add-pet-illustration">
+                {petDetails.image ? (
+                  <img
+                    src={petDetails.image}
+                    alt="Pet preview"
+                    onError={(e) => {
+                      e.currentTarget.style.display = "none";
+                    }}
+                  />
+                ) : (
+                  <FaPaw />
+                )}
+              </div>
+
+              <h2>
+                Welcome to the family!
+              </h2>
 
               <p>
-                Fill in the information below to create your pet's profile.
+                A little profile today, a lifetime of
+                better care tomorrow.
               </p>
             </div>
 
-            <div className="vc-add-pet-required">
-              <span>*</span>
-              Required
+            <div className="vc-add-pet-intro-divider" />
+
+            <div className="vc-add-pet-benefits">
+              <div>
+                <FaCheckCircle />
+                <span>Keep your pet's details organized</span>
+              </div>
+
+              <div>
+                <FaCheckCircle />
+                <span>Manage appointments with ease</span>
+              </div>
+
+              <div>
+                <FaCheckCircle />
+                <span>Keep important care information handy</span>
+              </div>
             </div>
-          </div>
 
-          <form onSubmit={handleSave}>
+            <div className="vc-add-pet-love">
+              <FaHeart />
+              <span>Because every pet deserves the best care.</span>
+            </div>
 
-            <div className="vc-add-pet-form-grid">
+            <FaPaw className="vc-add-pet-decoration" />
+          </aside>
 
-              <div className="vc-form-group">
-                <label htmlFor="name">
-                  Pet Name <span>*</span>
-                </label>
+          {/* RIGHT FORM */}
+          <section className="vc-add-pet-form-card">
 
-                <div className="vc-input-wrapper">
-                  <FaPaw />
+            <div className="vc-add-pet-form-header">
+              <div>
+                <span className="vc-add-pet-section-label">
+                  LET'S GET STARTED
+                </span>
+
+                <h2>Pet Information</h2>
+
+                <p>
+                  Tell us a little about your furry friend.
+                </p>
+              </div>
+
+              <div className="vc-add-pet-form-icon">
+                <FaDog />
+              </div>
+            </div>
+
+            <form onSubmit={handleSave}>
+
+              {/* BASIC INFORMATION */}
+              <div className="vc-add-pet-group-heading">
+                <span>01</span>
+                <h3>Basic Information</h3>
+              </div>
+
+              <div className="vc-add-pet-fields">
+
+                <div className="vc-add-pet-field">
+                  <label htmlFor="name">
+                    Pet Name <span>*</span>
+                  </label>
 
                   <input
                     type="text"
                     id="name"
                     name="name"
                     placeholder="e.g. Max"
-                    onChange={handleChange}
                     value={petDetails.name}
+                    onChange={handleChange}
                     required
+                    disabled={isSaving}
                   />
                 </div>
-              </div>
 
-              <div className="vc-form-group vc-species-field">
-                <label htmlFor="species">
-                  Species <span>*</span>
-                </label>
+                <div className="vc-add-pet-field">
+                  <label htmlFor="species">
+                    Species <span>*</span>
+                  </label>
 
-                <div className="vc-input-wrapper">
                   <select
                     id="species"
                     name="species"
-                    onChange={handleChange}
                     value={petDetails.species}
+                    onChange={handleChange}
                     required
+                    disabled={isSaving}
                   >
-                    <option value="">Select species</option>
+                    <option value="">Choose species</option>
                     <option value="Dog">Dog</option>
                     <option value="Cat">Cat</option>
                     <option value="Bird">Bird</option>
@@ -173,14 +267,10 @@ function AddPet() {
                     <option value="Other">Other</option>
                   </select>
                 </div>
-              </div>
 
-              <div className="vc-form-group">
-                <label htmlFor="breed">
-                  Breed
-                </label>
+                <div className="vc-add-pet-field">
+                  <label htmlFor="breed">Breed</label>
 
-                <div className="vc-input-wrapper">
                   <input
                     type="text"
                     id="breed"
@@ -188,175 +278,179 @@ function AddPet() {
                     placeholder="e.g. Golden Retriever"
                     value={petDetails.breed}
                     onChange={handleChange}
+                    disabled={isSaving}
                   />
                 </div>
-              </div>
 
-              <div className="vc-form-group">
-                <label htmlFor="gender">
-                  Gender <span>*</span>
-                </label>
+                <div className="vc-add-pet-field">
+                  <label htmlFor="gender">
+                    Gender <span>*</span>
+                  </label>
 
-                <div className="vc-input-wrapper">
                   <select
                     id="gender"
                     name="gender"
                     value={petDetails.gender}
                     onChange={handleChange}
                     required
+                    disabled={isSaving}
                   >
-                    <option value="">Select gender</option>
+                    <option value="">Choose gender</option>
                     <option value="Male">Male</option>
                     <option value="Female">Female</option>
                   </select>
                 </div>
-              </div>
 
-              <div className="vc-form-group">
-                <label htmlFor="dateOfBirth">
-                  Date of Birth <span>*</span>
-                </label>
+                <div className="vc-add-pet-field">
+                  <label htmlFor="dob">
+                    Date of Birth <span>*</span>
+                  </label>
 
-                <div className="vc-input-wrapper">
                   <input
                     type="date"
-                    id="dateOfBirth"
+                    id="dob"
                     name="dob"
+                    max={new Date().toISOString().split("T")[0]}
                     value={petDetails.dob}
                     onChange={handleChange}
                     required
+                    disabled={isSaving}
                   />
                 </div>
-              </div>
 
-              <div className="vc-form-group">
-                <label htmlFor="color">
-                  Color
-                </label>
+                <div className="vc-add-pet-field">
+                  <label htmlFor="color">Color</label>
 
-                <div className="vc-input-wrapper">
                   <input
                     type="text"
                     id="color"
                     name="color"
                     placeholder="e.g. Golden, Black, White"
-                    onChange={handleChange}
                     value={petDetails.color}
-                  />
-                </div>
-              </div>
-
-              <div className="vc-form-group">
-                <label htmlFor="weight">
-                  Weight
-                </label>
-
-                <div className="vc-input-wrapper vc-input-unit">
-                  <input
-                    type="number"
-                    id="weight"
-                    name="weight"
-                    placeholder="Enter weight"
-                    min="0"
-                    step="0.1"
                     onChange={handleChange}
-                    value={petDetails.weight}
+                    disabled={isSaving}
                   />
-
-                  <span>kg</span>
                 </div>
-              </div>
 
-              <div className="vc-form-group">
-                <label htmlFor="microchipId">
-                  Microchip ID
-                </label>
+                <div className="vc-add-pet-field">
+                  <label htmlFor="weight">Weight</label>
 
-                <div className="vc-input-wrapper">
+                  <div className="vc-add-pet-input-unit">
+                    <input
+                      type="number"
+                      id="weight"
+                      name="weight"
+                      placeholder="Enter weight"
+                      min="0"
+                      step="0.1"
+                      value={petDetails.weight}
+                      onChange={handleChange}
+                      disabled={isSaving}
+                    />
+                    <span>kg</span>
+                  </div>
+                </div>
+
+                <div className="vc-add-pet-field">
+                  <label htmlFor="microchipId">Microchip ID</label>
+
                   <input
                     type="text"
                     id="microchipId"
                     name="microchipId"
                     placeholder="Enter microchip ID"
-                    onChange={handleChange}
                     value={petDetails.microchipId}
+                    onChange={handleChange}
+                    disabled={isSaving}
                   />
                 </div>
+
               </div>
 
-              <div className="vc-form-group vc-form-full">
-                <label htmlFor="image">
-                  Pet Image URL
-                </label>
+              {/* ADDITIONAL DETAILS */}
+              <div className="vc-add-pet-group-heading vc-add-pet-secondary-heading">
+                <span>02</span>
+                <h3>Additional Details</h3>
+              </div>
 
-                <div className="vc-input-wrapper">
+              <div className="vc-add-pet-fields">
+
+                <div className="vc-add-pet-field vc-add-pet-full">
+                  <label htmlFor="image">
+                    <FaImage />
+                    Pet Image URL
+                  </label>
+
                   <input
                     type="url"
                     id="image"
                     name="image"
                     placeholder="https://example.com/pet-image.jpg"
-                    onChange={handleChange}
                     value={petDetails.image}
+                    onChange={handleChange}
+                    disabled={isSaving}
+                  />
+
+                  <small>
+                    Optional — add a photo to personalize your pet's profile.
+                  </small>
+                </div>
+
+                <div className="vc-add-pet-field vc-add-pet-full">
+                  <label htmlFor="notes">
+                    Additional Notes
+                  </label>
+
+                  <textarea
+                    id="notes"
+                    name="notes"
+                    rows="4"
+                    placeholder="Mention allergies, medical conditions, special care needs or anything important..."
+                    value={petDetails.notes}
+                    onChange={handleChange}
+                    disabled={isSaving}
                   />
                 </div>
 
-                <small>
-                  Optional — add an image URL to display your pet's photo.
-                </small>
               </div>
 
-              <div className="vc-form-group vc-form-full">
-                <label htmlFor="notes">
-                  Additional Notes
-                </label>
+              {/* FORM ACTIONS */}
+              <div className="vc-add-pet-actions">
 
-                <textarea
-                  id="notes"
-                  name="notes"
-                  placeholder="Add allergies, special care needs, medical information, or anything else your veterinarian should know..."
-                  rows="5"
-                  onChange={handleChange}
-                  value={petDetails.notes}
-                />
+                <Link
+                  to="/user/pets"
+                  className="vc-add-pet-cancel"
+                >
+                  Cancel
+                </Link>
+
+                <button
+                  type="submit"
+                  className="vc-add-pet-submit"
+                  disabled={isSaving}
+                >
+                  {isSaving ? (
+                    "Adding Pet..."
+                  ) : (
+                    <>
+                      <FaPlus />
+                      Add Pet
+                    </>
+                  )}
+                </button>
+
               </div>
 
-            </div>
-
-            <div className="vc-add-pet-form-actions">
-
-              <Link
-                to="/user/pets"
-                className="vc-add-pet-cancel"
-              >
-                <FaArrowLeft />
-                Cancel
-              </Link>
-
-              <button
-                type="submit"
-                className="vc-add-pet-submit"
-              >
-                <FaPlus />
-                Add Pet
-              </button>
-
-            </div>
-
-          </form>
-        </section>
-
-        <div className="vc-add-pet-tip">
-          <span>💚</span>
-
-          <div>
-            <strong>Keep your pet's profile updated</strong>
-
-            <p>
-              Accurate information helps your veterinarian provide
-              safer and more personalized care.
-            </p>
-          </div>
+            </form>
+          </section>
         </div>
+
+        <footer className="vc-add-pet-footer">
+          <FaHeart />
+          <span>
+            Every pet is family. Let's make their care special.
+          </span>
+        </footer>
 
       </main>
     </div>
