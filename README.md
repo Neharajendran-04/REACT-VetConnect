@@ -1,16 +1,34 @@
-# React + Vite
+# VetConnect – Veterinary Appointment Management System
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+VetConnect is a web-based veterinary appointment management system designed to connect pet owners with veterinarians. It helps pet owners manage their pets, find veterinarians, and book appointments, while providing administrators with tools to manage the platform.
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+### User
+- User registration and login
+- User profile management
+- Add and manage pet details
+- Explore available veterinarians
+- Book veterinary appointments
+- View and manage appointments
 
-## React Compiler
+### Admin
+- Admin dashboard
+- Manage users
+- Manage veterinarians
+- Manage appointments
+- Manage messages
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Tech Stack
 
-## Expanding the ESLint configuration
+- **Frontend:** React.js, JavaScript
+- **Build Tool:** Vite
+- **API Integration:** Axios
+- **Styling:** CSS
+- **Icons:** React Icons
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+
+## Learning Outcomes
+
+Through this project, I gained practical experience with React component development, API integration, state management, user and admin workflows, and building a multi-page web application.
+
