@@ -11,7 +11,6 @@ function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-
   const [message, setMessage] = useState("");
   const [messageType, setMessageType] = useState("");
 
@@ -37,9 +36,7 @@ function Login() {
         } else if (loggedInUser.role === "admin") {
           navigate("/admin/dashboard");
         } else {
-          setMessage(
-            "Invalid user role. Please contact the administrator."
-          );
+          setMessage("Invalid user role. Please contact the administrator.");
           setMessageType("error");
         }
       } else {
@@ -48,7 +45,6 @@ function Login() {
       }
     } catch (error) {
       console.error("Login error:", error);
-
       setMessage("Something went wrong. Please try again.");
       setMessageType("error");
     }
@@ -57,7 +53,6 @@ function Login() {
   return (
     <div className="login-page">
       <div className="login-card">
-
         <Link to="/" className="back-home">
           ← Back to Home
         </Link>
@@ -68,7 +63,6 @@ function Login() {
         </div>
 
         <h1>Welcome Back!</h1>
-
         <p>Login to continue caring for your pets.</p>
 
         {message && (
@@ -105,7 +99,7 @@ function Login() {
             </button>
           </div>
 
-          <button type="submit">
+          <button type="submit" className="login-submit">
             Login
           </button>
         </form>
@@ -114,7 +108,6 @@ function Login() {
           Don't have an account?{" "}
           <Link to="/register">Register</Link>
         </p>
-
       </div>
     </div>
   );

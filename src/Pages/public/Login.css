@@ -1,3 +1,4 @@
+
 .login-page {
   min-height: 100vh;
   display: flex;
@@ -72,7 +73,7 @@
   box-shadow: 0 0 0 3px rgba(8, 127, 112, 0.1);
 }
 
-.login-card form button {
+.login-submit {
   padding: 14px;
   background: #087f70;
   color: white;
@@ -84,7 +85,7 @@
   transition: 0.3s;
 }
 
-.login-card form button:hover {
+.login-submit:hover {
   background: #066658;
 }
 
@@ -103,23 +104,12 @@
   text-decoration: none;
 }
 
-@media (max-width: 480px) {
-  .login-card {
-    padding: 30px 22px;
-  }
-
-  .login-card h1 {
-    font-size: 26px;
-  }
-}
-
 .login-password-wrapper {
   position: relative;
   width: 100%;
 }
 
 .login-password-wrapper input {
-  width: 100%;
   padding-right: 45px;
 }
 
@@ -128,12 +118,27 @@
   right: 14px;
   top: 50%;
   transform: translateY(-50%);
-  background: transparent;
+  background: none;
   border: none;
   padding: 5px;
-  color: #087f70;
+  color: #666;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+.login-password-toggle:hover {
+  background: none;
+  color: #333;
+}
+
+@media (max-width: 480px) {
+  .login-card {
+    padding: 30px 22px;
+  }
+
+  .login-card h1 {
+    font-size: 26px;
+  }
 }
