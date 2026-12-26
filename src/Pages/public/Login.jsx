@@ -1,6 +1,7 @@
+
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { FaPaw } from "react-icons/fa";
+import { FaPaw, FaEye, FaEyeSlash } from "react-icons/fa";
 import { loginApi } from "../../services/apiServices";
 import "./Login.css";
 
@@ -9,6 +10,7 @@ function Login() {
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
 
   const [message, setMessage] = useState("");
   const [messageType, setMessageType] = useState("");
@@ -16,7 +18,6 @@ function Login() {
   const handleLogin = async (e) => {
     e.preventDefault();
 
-    // Clear previous message
     setMessage("");
     setMessageType("");
 
@@ -26,13 +27,11 @@ function Login() {
       if (response.data.length > 0) {
         const loggedInUser = response.data[0];
 
-        // Save logged-in user
         localStorage.setItem(
           "loggedInUser",
           JSON.stringify(loggedInUser)
         );
 
-        // Redirect based on role
         if (loggedInUser.role === "user") {
           navigate("/user/dashboard");
         } else if (loggedInUser.role === "admin") {
@@ -72,7 +71,6 @@ function Login() {
 
         <p>Login to continue caring for your pets.</p>
 
-        {/* Error message */}
         {message && (
           <div className={`login-message ${messageType}`}>
             {message}
@@ -88,13 +86,24 @@ function Login() {
             required
           />
 
-          <input
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            type="password"
-            placeholder="Password"
-            required
-          />
+          <div className="login-password-wrapper">
+            <input
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              type={showPassword ? "text" : "password"}
+              placeholder="Password"
+              required
+            />
+
+            <button
+              type="button"
+              className="login-password-toggle"
+              onClick={() => setShowPassword(!showPassword)}
+              aria-label={showPassword ? "Hide password" : "Show password"}
+            >
+              {showPassword ? <FaEyeSlash /> : <FaEye />}
+            </button>
+          </div>
 
           <button type="submit">
             Login
