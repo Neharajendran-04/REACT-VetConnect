@@ -112,3 +112,28 @@
     font-size: 26px;
   }
 }
+
+.login-password-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.login-password-wrapper input {
+  width: 100%;
+  padding-right: 45px;
+}
+
+.login-password-toggle {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: none;
+  padding: 5px;
+  color: #087f70;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
