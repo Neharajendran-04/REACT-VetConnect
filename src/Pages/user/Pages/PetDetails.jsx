@@ -1,480 +1,217 @@
 import React, { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import {
-  FaPaw,
-  FaBell,
-  FaArrowLeft,
-  FaEdit,
-  FaCalendarCheck,
-  FaNotesMedical
+  FaPaw, FaArrowLeft, FaArrowRight, FaEdit, FaCalendarCheck, FaNotesMedical,
+  FaBirthdayCake, FaVenusMars, FaWeight, FaPalette, FaMicrochip, FaDna, FaTimes
 } from "react-icons/fa";
+
 import "./PetDetails.css";
 import DashboardSidebar from "../../../Components/DashboardSidebar";
-import {
-  getPetApi,
-  editPetApi
-} from "../../../services/apiServices";
+import { getPetApi, editPetApi } from "../../../services/apiServices";
+
+// [name, label, extra input props]
+const FIELDS = [
+  ["name", "Name", { required: true }],
+  ["species", "Species", { required: true }],
+  ["breed", "Breed", { required: true }],
+  ["gender", "Gender", { required: true }],
+  ["dob", "Date of birth", { type: "date", required: true }],
+  ["color", "Color"],
+  ["weight", "Weight"],
+  ["microchipId", "Microchip ID"],
+  ["image", "Image URL"],
+  ["notes", "Notes"]
+];
+
+const getAge = (dob) => {
+  if (!dob) return "N/A";
+
+  const birth = new Date(dob);
+  const now = new Date();
+  let months =
+    (now.getFullYear() - birth.getFullYear()) * 12 +
+    (now.getMonth() - birth.getMonth());
+  if (now.getDate() < birth.getDate()) months -= 1;
+
+  if (months < 12) return `${Math.max(months, 0)} months`;
+
+  const years = Math.floor(months / 12);
+  return `${years} ${years === 1 ? "year" : "years"}`;
+};
+
+const formatDate = (dob) =>
+  dob
+    ? new Date(dob).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })
+    : "N/A";
 
 function PetDetails() {
   const { petId } = useParams();
-
   const [pet, setPet] = useState(null);
-  const [isEditing, setIsEditing] = useState(false);
-  const [editData, setEditData] = useState({});
+  const [editData, setEditData] = useState(null); // null means the modal is closed
   const [saving, setSaving] = useState(false);
-  const [editError, setEditError] = useState("");
-
-  const loggedInUser = JSON.parse(
-    localStorage.getItem("loggedInUser") || "null"
-  );
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    fetchPet();
+    setPet(null);
+    setError("");
+
+    getPetApi(petId)
+      .then((response) => setPet(response.data))
+      .catch((err) => {
+        console.error("Failed to fetch pet:", err);
+        setError("Could not load this pet.");
+      });
   }, [petId]);
 
-  const fetchPet = async () => {
-    try {
-      const response = await getPetApi(petId);
-      setPet(response.data);
-    } catch (error) {
-      console.error("Failed to fetch pet:", error);
-    }
+  const openEdit = () => {
+    setError("");
+    setEditData(
+      Object.fromEntries(FIELDS.map(([name]) => [name, pet[name] || ""]))
+    );
   };
 
-  const calculateAge = (dob) => {
-    if (!dob) return "N/A";
+  const handleChange = (e) =>
+    setEditData({ ...editData, [e.target.name]: e.target.value });
 
-    const birthDate = new Date(dob);
-    const today = new Date();
-
-    let age = today.getFullYear() - birthDate.getFullYear();
-
-    const monthDifference =
-      today.getMonth() - birthDate.getMonth();
-
-    if (
-      monthDifference < 0 ||
-      (monthDifference === 0 &&
-        today.getDate() < birthDate.getDate())
-    ) {
-      age--;
-    }
-
-    return `${age} years`;
-  };
-
-  const formatDate = (dob) => {
-    if (!dob) return "N/A";
-
-    return new Date(dob).toLocaleDateString("en-US", {
-      year: "numeric",
-      month: "long",
-      day: "numeric"
-    });
-  };
-
-  const handleEdit = () => {
-    setEditData({
-      name: pet.name || "",
-      species: pet.species || "",
-      breed: pet.breed || "",
-      gender: pet.gender || "",
-      dob: pet.dob || "",
-      color: pet.color || "",
-      weight: pet.weight || "",
-      microchipId: pet.microchipId || "",
-      image: pet.image || "",
-      notes: pet.notes || ""
-    });
-
-    setEditError("");
-    setIsEditing(true);
-  };
-
-  const handleEditChange = (e) => {
-    const { name, value } = e.target;
-
-    setEditData((previousData) => ({
-      ...previousData,
-      [name]: value
-    }));
-  };
-
-  const handleSaveEdit = async (e) => {
+  const handleSave = async (e) => {
     e.preventDefault();
+    setSaving(true);
+    setError("");
 
     try {
-      setSaving(true);
-      setEditError("");
-
       const response = await editPetApi(petId, editData);
-
       setPet(response.data);
-      setIsEditing(false);
-    } catch (error) {
-      console.error("Failed to update pet:", error);
-      setEditError("Failed to update pet details. Please try again.");
+      setEditData(null);
+    } catch (err) {
+      console.error("Failed to update pet:", err);
+      setError("Failed to update pet details. Please try again.");
     } finally {
       setSaving(false);
     }
   };
 
-  const handleCancelEdit = () => {
-    setIsEditing(false);
-    setEditError("");
-  };
-
-  if (!pet) {
-    return <p>Loading pet details...</p>;
-  }
+  const facts = pet
+    ? [
+        ["Age", getAge(pet.dob), <FaBirthdayCake />],
+        ["Date of birth", formatDate(pet.dob), <FaCalendarCheck />],
+        ["Gender", pet.gender, <FaVenusMars />],
+        ["Weight", pet.weight, <FaWeight />],
+        ["Breed", pet.breed, <FaDna />],
+        ["Species", pet.species, <FaPaw />],
+        ["Color", pet.color, <FaPalette />],
+        ["Microchip ID", pet.microchipId, <FaMicrochip />]
+      ]
+    : [];
 
   return (
     <div className="vc-detail-layout">
       <DashboardSidebar />
 
       <main className="vc-detail-main">
-        <header className="vc-detail-header">
-          <div>
-            <span>Pet Parent Portal</span>
-
-            <h1>Pet Details</h1>
-
-            <p>
-              View your pet's profile and health information.
-            </p>
-          </div>
-
-        </header>
-
-        <Link
-          to="/user/pets"
-          className="vc-detail-back"
-        >
-          <FaArrowLeft />
-          Back to My Pets
+        <Link to="/user/pets" className="vc-detail-back">
+          <FaArrowLeft /> Back to My Pets
         </Link>
 
-        <section className="vc-detail-profile">
-          <div className="vc-detail-image">
-            <img
-              src={pet.image}
-              alt={pet.name}
-              onError={(e) => {
-                e.currentTarget.style.display = "none";
-              }}
-            />
+        {!pet && <p>{error || "Loading pet details..."}</p>}
 
-            <FaPaw className="vc-detail-image-fallback" />
-          </div>
+        {pet && (
+          <>
+            <section className="vc-detail-hero">
+              <div className="vc-detail-photo">
+                <FaPaw />
+                <img
+                  key={pet.image}
+                  src={pet.image}
+                  alt={pet.name}
+                  onError={(e) => { e.currentTarget.style.display = "none"; }}
+                />
+              </div>
 
-          <div className="vc-detail-profile-info">
-            <span className="vc-detail-health-badge">
-              ● Registered Pet
-            </span>
+              <div className="vc-detail-title">
+                <h1>{pet.name}</h1>
+                <p>{[pet.breed, pet.species].filter(Boolean).join(" · ")}</p>
+              </div>
 
-            <h2>
-              {pet.name}
-            </h2>
+              <div className="vc-detail-buttons">
+                <Link to="/user/appointments/book" className="vc-detail-book">
+                  <FaCalendarCheck /> Book appointment
+                </Link>
+                <button type="button" onClick={openEdit}>
+                  <FaEdit /> Edit pet
+                </button>
+              </div>
 
-            <p>
-              {pet.breed} · {pet.species}
-            </p>
+              <FaPaw className="vc-detail-hero-paw" />
+            </section>
 
-            <div className="vc-detail-tags">
-              <span>
-                {calculateAge(pet.dob)}
-              </span>
+            <section className="vc-detail-facts">
+              {facts.map(([label, value, icon]) => (
+                <div key={label}>
+                  <i>{icon}</i>
+                  <span>{label}</span>
+                  <strong>{value || "Not set"}</strong>
+                </div>
+              ))}
+            </section>
 
-              <span>
-                {pet.gender}
-              </span>
+            <div className="vc-detail-columns">
+              <section className="vc-detail-notes">
+                <h2><FaNotesMedical /> Pet notes</h2>
+                <p>{pet.notes || "No notes added yet."}</p>
+              </section>
 
-              <span>
-                {pet.weight}
-              </span>
+              <section className="vc-detail-care">
+                <h2>Need care for {pet.name}?</h2>
+                <p>Find a trusted veterinarian and schedule a visit.</p>
+                <Link to="/user/find-vet">Find a vet <FaArrowRight /></Link>
+              </section>
             </div>
-          </div>
-
-          <div className="vc-detail-profile-buttons">
-            <button
-              type="button"
-              onClick={handleEdit}
-            >
-              <FaEdit />
-              Edit Pet
-            </button>
-
-            <Link to="/user/appointments/book">
-              <FaCalendarCheck />
-              Book Appointment
-            </Link>
-          </div>
-        </section>
-
-        <div className="vc-detail-columns">
-          <section className="vc-detail-panel">
-            <h3>
-              Basic Information
-            </h3>
-
-            <p className="vc-detail-panel-subtitle">
-              Pet profile details
-            </p>
-
-            <div className="vc-detail-info-grid">
-              <div>
-                <span>Name</span>
-                <strong>{pet.name}</strong>
-              </div>
-
-              <div>
-                <span>Species</span>
-                <strong>{pet.species}</strong>
-              </div>
-
-              <div>
-                <span>Breed</span>
-                <strong>{pet.breed}</strong>
-              </div>
-
-              <div>
-                <span>Gender</span>
-                <strong>{pet.gender}</strong>
-              </div>
-
-              <div>
-                <span>Date of Birth</span>
-                <strong>{formatDate(pet.dob)}</strong>
-              </div>
-
-              <div>
-                <span>Age</span>
-                <strong>{calculateAge(pet.dob)}</strong>
-              </div>
-
-              <div>
-                <span>Color</span>
-                <strong>{pet.color}</strong>
-              </div>
-
-              <div>
-                <span>Microchip ID</span>
-                <strong>{pet.microchipId}</strong>
-              </div>
-
-              <div>
-                <span>Weight</span>
-                <strong>{pet.weight}</strong>
-              </div>
-            </div>
-          </section>
-
-          <section className="vc-detail-panel">
-            <h3>
-              Pet Notes
-            </h3>
-
-            <p className="vc-detail-panel-subtitle">
-              Important information about your pet
-            </p>
-
-            <div className="vc-detail-visit">
-              <FaNotesMedical />
-
-              <div>
-                <span>Notes</span>
-
-                <strong>
-                  {pet.notes || "No notes available"}
-                </strong>
-              </div>
-            </div>
-          </section>
-        </div>
-
-        <section className="vc-detail-care-banner">
-          <div>
-            <h3>
-              Need veterinary care for {pet.name}?
-            </h3>
-
-            <p>
-              Find a trusted veterinarian and schedule a visit.
-            </p>
-          </div>
-
-          <Link to="/user/find-vet">
-            Find a Vet →
-          </Link>
-        </section>
-
-        {isEditing && (
-          <div className="vc-edit-overlay">
-            <div className="vc-edit-modal">
-              <h2>
-                Edit Pet
-              </h2>
-
-              <p className="vc-edit-subtitle">
-                Update {pet.name}'s information.
-              </p>
-
-              <form onSubmit={handleSaveEdit}>
-                <div className="vc-edit-field">
-                  <label>Name</label>
-
-                  <input
-                    type="text"
-                    name="name"
-                    value={editData.name}
-                    onChange={handleEditChange}
-                    required
-                  />
-                </div>
-
-                <div className="vc-edit-field">
-                  <label>Species</label>
-
-                  <input
-                    type="text"
-                    name="species"
-                    value={editData.species}
-                    onChange={handleEditChange}
-                    required
-                  />
-                </div>
-
-                <div className="vc-edit-field">
-                  <label>Breed</label>
-
-                  <input
-                    type="text"
-                    name="breed"
-                    value={editData.breed}
-                    onChange={handleEditChange}
-                    required
-                  />
-                </div>
-
-                <div className="vc-edit-field">
-                  <label>Gender</label>
-
-                  <select
-                    name="gender"
-                    value={editData.gender}
-                    onChange={handleEditChange}
-                    required
-                  >
-                    <option value="">
-                      Select Gender
-                    </option>
-
-                    <option value="Male">
-                      Male
-                    </option>
-
-                    <option value="Female">
-                      Female
-                    </option>
-                  </select>
-                </div>
-
-                <div className="vc-edit-field">
-                  <label>Date of Birth</label>
-
-                  <input
-                    type="date"
-                    name="dob"
-                    value={editData.dob}
-                    onChange={handleEditChange}
-                    required
-                  />
-                </div>
-
-                <div className="vc-edit-field">
-                  <label>Color</label>
-
-                  <input
-                    type="text"
-                    name="color"
-                    value={editData.color}
-                    onChange={handleEditChange}
-                  />
-                </div>
-
-                <div className="vc-edit-field">
-                  <label>Weight</label>
-
-                  <input
-                    type="text"
-                    name="weight"
-                    value={editData.weight}
-                    onChange={handleEditChange}
-                  />
-                </div>
-
-                <div className="vc-edit-field">
-                  <label>Microchip ID</label>
-
-                  <input
-                    type="text"
-                    name="microchipId"
-                    value={editData.microchipId}
-                    onChange={handleEditChange}
-                  />
-                </div>
-
-                <div className="vc-edit-field">
-                  <label>Image URL</label>
-
-                  <input
-                    type="text"
-                    name="image"
-                    value={editData.image}
-                    onChange={handleEditChange}
-                  />
-                </div>
-
-                <div className="vc-edit-field">
-                  <label>Notes</label>
-
-                  <textarea
-                    name="notes"
-                    value={editData.notes}
-                    onChange={handleEditChange}
-                    rows="4"
-                  />
-                </div>
-
-                {editError && (
-                  <p className="vc-edit-error">
-                    {editError}
-                  </p>
-                )}
-
-                <div className="vc-edit-actions">
-                  <button
-                    type="button"
-                    className="vc-edit-cancel"
-                    onClick={handleCancelEdit}
-                    disabled={saving}
-                  >
-                    Cancel
-                  </button>
-
-                  <button
-                    type="submit"
-                    className="vc-edit-save"
-                    disabled={saving}
-                  >
-                    {saving ? "Saving..." : "Save Changes"}
-                  </button>
-                </div>
-              </form>
-            </div>
-          </div>
+          </>
         )}
       </main>
+
+      {editData && (
+        <div className="vc-edit-overlay">
+          <form className="vc-edit-modal" onSubmit={handleSave}>
+            <div className="vc-edit-heading">
+              <h2>Edit {pet.name}</h2>
+              <button type="button" aria-label="Close" onClick={() => setEditData(null)}>
+                <FaTimes />
+              </button>
+            </div>
+
+            <div className="vc-edit-grid">
+              {FIELDS.map(([name, label, props]) => (
+                <label key={name} className={name === "notes" ? "wide" : ""}>
+                  {label}
+                  {name === "gender" ? (
+                    <select name={name} value={editData[name]} onChange={handleChange} required>
+                      <option value="">Select gender</option>
+                      <option>Male</option>
+                      <option>Female</option>
+                    </select>
+                  ) : name === "notes" ? (
+                    <textarea name={name} rows="4" value={editData[name]} onChange={handleChange} />
+                  ) : (
+                    <input name={name} value={editData[name]} onChange={handleChange} {...props} />
+                  )}
+                </label>
+              ))}
+            </div>
+
+            {error && <p className="vc-edit-error">{error}</p>}
+
+            <div className="vc-edit-actions">
+              <button type="button" disabled={saving} onClick={() => setEditData(null)}>
+                Cancel
+              </button>
+              <button type="submit" className="save" disabled={saving}>
+                {saving ? "Saving..." : "Save changes"}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
     </div>
   );
 }

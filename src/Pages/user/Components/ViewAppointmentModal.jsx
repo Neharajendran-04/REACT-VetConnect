@@ -34,62 +34,49 @@ function ViewAppointmentModal({ appointment, pets, vets, onClose }) {
     return age;
   };
 
-  const downloadAppointment = async () => {
-    try {
-      const previewTag = appointmentRef.current;
+  
+const downloadAppointment = async () => {
+  try {
+    const previewTag = appointmentRef.current;
 
-      const canvas = await html2canvas(previewTag, {
-        scale: 2,
-        useCORS: true,
-      });
+    const canvas = await html2canvas(previewTag, {
+      scale: 2,
+      useCORS: true,
+      backgroundColor: "#ffffff",
+    });
 
-      canvas.toBlob(async (imgFile) => {
-        const formData = new FormData();
+    const appointmentImage = canvas.toDataURL("image/png");
 
-        formData.append("file", imgFile);
-        formData.append("upload_preset", "my-resume");
+    const pdf = new jsPDF("p", "mm", "a4");
 
-        const result = await fetch(
-          "https://api.cloudinary.com/v1_1/ub2zzewy/image/upload",
-          {
-            method: "POST",
-            body: formData,
-          }
-        );
+    const pageWidth = pdf.internal.pageSize.getWidth();
+    const pageHeight = pdf.internal.pageSize.getHeight();
 
-        const serverData = await result.json();
+    const imageWidth = pageWidth;
+    const imageHeight =
+      (canvas.height * imageWidth) / canvas.width;
 
-        if (!result.ok) {
-          console.error(serverData);
-          alert("Failed to upload appointment. Please try again.");
-          return;
-        }
+    const finalHeight = Math.min(imageHeight, pageHeight);
 
-        const appointmentImg = serverData.secure_url;
+    pdf.addImage(
+      appointmentImage,
+      "PNG",
+      0,
+      0,
+      imageWidth,
+      finalHeight
+    );
 
-        const pdf = new jsPDF("p", "mm", "a4");
+    pdf.save(
+      `VetConnect-Appointment-${appointment.appointmentDate}.pdf`
+    );
 
-        const pageWidth = pdf.internal.pageSize.getWidth();
-        const pageHeight = pdf.internal.pageSize.getHeight();
+  } catch (error) {
+    console.error("Download appointment error:", error);
+    alert("Something went wrong while downloading the appointment.");
+  }
+};
 
-        pdf.addImage(
-          appointmentImg,
-          "PNG",
-          0,
-          0,
-          pageWidth,
-          pageHeight
-        );
-
-        pdf.save(
-          `VetConnect-Appointment-${appointment.appointmentDate}.pdf`
-        );
-      });
-    } catch (error) {
-      console.error("Download appointment error:", error);
-      alert("Something went wrong while downloading the appointment.");
-    }
-  };
 
   return (
     <div className="vc-modal-overlay">
